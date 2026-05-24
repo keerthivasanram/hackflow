@@ -1,0 +1,11 @@
+version: "3"
+
+# Single tunnel — frontend (Next.js :3000) is the public entry point.
+# The backend (:5000) is reachable through Next.js rewrites at /backend/*
+# so you only need ONE ngrok URL to share.
+tunnels:
+  frontend:
+    proto: http
+    addr: 3000
+    schemes:
+      - https
