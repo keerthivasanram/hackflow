@@ -37,3 +37,6 @@ Thumbs.db
 # Temp files
 plan/tmp_extract/
 plan/tmp_extract2/
+
+# Portfolio (separate repository)
+portfolio/

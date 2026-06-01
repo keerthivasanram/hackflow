@@ -16,11 +16,11 @@ app.use(helmet());
 // Dynamic CORS — allows localhost dev + any ngrok tunnel URL.
 // CLIENT_URL in .env is auto-updated by start-ngrok.ps1.
 const ALLOWED_ORIGINS = [
-    config.clientUrl,           // e.g. https://xxxx.ngrok-free.app (updated by script)
+    config.clientUrl,           // e.g. https://xxxx.ngrok-free.dev (updated by script)
     'http://localhost:3000',     // always allow local dev
     'http://127.0.0.1:3000',
 ];
-const NGROK_PATTERN = /^https:\/\/[a-zA-Z0-9-]+\.(ngrok-free\.app|ngrok\.io|ngrok\.app)$/;
+const NGROK_PATTERN = /^https:\/\/[a-zA-Z0-9-]+\.(ngrok-free\.app|ngrok-free\.dev|ngrok\.io|ngrok\.app)$/;
 
 app.use(cors({
     origin: (origin, callback) => {

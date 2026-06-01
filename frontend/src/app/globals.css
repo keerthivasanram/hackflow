@@ -1,0 +1,330 @@
+@import "tailwindcss";
+
+/* Tailwind v4 dark variant — driven by a `.dark` class on <html> (next-themes). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ────────────────────────────────────────────────────────────────
+   HackFlow — Indigo/Violet theme tokens
+   Two themes: LIGHT lives on :root, DARK lives on .dark.
+   Default theme is dark (next-themes adds .dark to <html>),
+   so the existing look is preserved on first load.
+   ──────────────────────────────────────────────────────────────── */
+
+/* ── LIGHT (default :root) — soft off-white, white cards ── */
+:root {
+  --background: #f8fafc;          /* slate-50 page */
+  --foreground: #0f172a;          /* slate-900 text */
+  --muted: #e9edf4;               /* defined secondary surface / table header / hover */
+  --muted-foreground: #64748b;    /* slate-500 */
+  --subtle: #94a3b8;              /* slate-400 — faint mono labels */
+  --border: #cdd5e1;              /* ~slate-300 — crisp hairline (cards, tables, outlines, inputs) */
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --input: #ffffff;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --chrome: #e3e8f1;              /* cool slate-tinted sidebar+header chrome (distinct from #fff cards & slate-50 page) */
+  --chrome-border: #c7cfdc;       /* crisper hairline for chrome edges */
+
+  --primary: #6366f1;             /* indigo-500 */
+  --primary-foreground: #ffffff;
+  --ring: #6366f1;
+  --accent: #eef2ff;              /* indigo-50 */
+  --accent-foreground: #4338ca;   /* indigo-700 */
+  --secondary: #e9edf4;
+  --secondary-foreground: #334155;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+
+  --radius: 6px;
+
+  /* Soft, black-based depth for light surfaces */
+  --shadow-card:     0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.12);
+  --shadow-panel:    0 2px 4px rgba(15, 23, 42, 0.06), 0 6px 16px rgba(15, 23, 42, 0.08);
+  --shadow-dropdown: 0 4px 8px rgba(15, 23, 42, 0.08), 0 12px 28px rgba(15, 23, 42, 0.12);
+}
+
+/* ── DARK (.dark) — pure-black foundation, neon accents (original look) ── */
+.dark {
+  --background: #030507;
+  --foreground: #e8ecf3;
+  --muted: #0c1118;
+  --muted-foreground: #6b7689;
+  --subtle: #475569;              /* slate-600 — faint mono labels */
+  --border: #171f2b;
+  --card: #090d13;
+  --card-foreground: #f1f5f9;
+  --input: #070b10;
+  --popover: #090d13;
+  --popover-foreground: #f1f5f9;
+  --chrome: var(--card);          /* dark: unchanged — chrome == card */
+  --chrome-border: var(--border);
+
+  --primary: #6366f1;
+  --primary-foreground: #eef2ff;
+  --ring: #818cf8;
+  --accent: #13123a;
+  --accent-foreground: #a5b4fc;
+  --secondary: #171f2b;
+  --secondary-foreground: #cbd5e1;
+  --destructive: #ef4444;
+  --destructive-foreground: #fef2f2;
+
+  /* Vercel-style depth on dark backgrounds */
+  --shadow-card:     0 0 0 1px rgba(255, 255, 255, 0.04), 0 2px 8px rgba(0, 0, 0, 0.40);
+  --shadow-panel:    0 0 0 1px rgba(255, 255, 255, 0.05), 0 4px 16px rgba(0, 0, 0, 0.50);
+  --shadow-dropdown: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.60);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  /* Neon palette — used for accents and per-event-type colors */
+  --color-neon-cyan: #22d3ee;
+  --color-neon-blue: #3b82f6;
+  --color-neon-purple: #a855f7;
+  --color-neon-pink: #ec4899;
+  --color-neon-green: #10b981;
+  --color-neon-amber: #f59e0b;
+  --color-neon-red: #ef4444;
+
+  /* Status tokens — referenced by StatusBadge etc. */
+  --color-status-draft: #64748b;
+  --color-status-published: #22d3ee;
+  --color-status-active: #6366f1;
+  --color-status-judging: #f59e0b;
+  --color-status-completed: #a855f7;
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* Radius scale — 6px base, Vercel-style subtle rounding */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+
+  /* Remap brand color: emerald → indigo
+     Every bg-emerald-*, text-emerald-*, border-emerald-* in the app
+     now renders as indigo without touching any component file. */
+  --color-emerald-50:  #eef2ff;
+  --color-emerald-100: #e0e7ff;
+  --color-emerald-200: #c7d2fe;
+  --color-emerald-300: #a5b4fc;
+  --color-emerald-400: #818cf8;
+  --color-emerald-500: #6366f1;
+  --color-emerald-600: #4f46e5;
+  --color-emerald-700: #4338ca;
+  --color-emerald-800: #3730a3;
+  --color-emerald-900: #312e81;
+  --color-emerald-950: #1e1b4b;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html, body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgba(99, 102, 241, 0.3);
+  color: #f1f5f9;
+}
+
+/* Scrollbar — thin & minimal (theme-aware) */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--background); }
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+  border: 2px solid var(--background);
+}
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+.dark ::-webkit-scrollbar-thumb { background: #1e293b; border: 2px solid var(--background); }
+.dark ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+/* ────────────────────────────────────────────────────────────────
+   Brand gradient system — Indigo (#6366f1) → Violet (#8b5cf6)
+   ──────────────────────────────────────────────────────────────── */
+.bg-brand      { background-image: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); }
+.bg-brand-soft { background-image: linear-gradient(135deg, rgba(99, 102, 241, 0.16) 0%, rgba(139, 92, 246, 0.05) 100%); }
+.text-brand {
+  background: linear-gradient(135deg, #6366f1 0%, #a78bfa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Gradient border: wrapper gets .border-brand + p-px, inner element gets bg-card */
+.border-brand {
+  background-image: linear-gradient(135deg, rgba(99, 102, 241, 0.6) 0%, rgba(139, 92, 246, 0.35) 100%);
+}
+
+/* Nested inset surface inside a Panel — clean in both themes (replaces bg-black/*) */
+.surface-inset { background-color: #f8fafc; border-color: var(--border); }
+.dark .surface-inset { background-color: rgba(0, 0, 0, 0.22); }
+
+/* Sidebar + header "chrome" — slate-tinted enterprise surface in light mode so the
+   shell isn't flat white; resolves to the card surface in dark (unchanged). Elements
+   keep only their border-width class (border-r/border-b) — color comes from here. */
+.app-sidebar { background-color: var(--chrome); border-color: var(--chrome-border); }
+.app-header  { background-color: var(--chrome); border-color: var(--chrome-border); }
+html:not(.dark) .app-header { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); }
+
+/* Filled secondary / outline button — reads as a real control in light mode. */
+.btn-secondary { background-color: var(--secondary); border: 1px solid var(--border); color: var(--foreground); }
+.btn-secondary:hover { background-color: var(--muted); }
+
+/* Copy / clipboard control — consistent brand-tinted icon button. */
+.btn-copy {
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+  background-color: color-mix(in srgb, var(--primary) 10%, transparent);
+  color: var(--primary);
+  transition: background-color 0.15s ease;
+}
+.btn-copy:hover { background-color: color-mix(in srgb, var(--primary) 20%, transparent); }
+
+/* Hero / page-header wash — subtle brand-tinted depth so light mode isn't flat white.
+   Pair with `border border-border` on the element. */
+.hero-surface {
+  background-image:
+    linear-gradient(135deg, rgba(99, 102, 241, 0.06) 0%, rgba(139, 92, 246, 0.03) 45%, transparent 100%),
+    linear-gradient(var(--card), var(--card));
+}
+.dark .hero-surface {
+  background-image:
+    linear-gradient(135deg, rgba(99, 102, 241, 0.10) 0%, rgba(139, 92, 246, 0.05) 45%, transparent 100%),
+    linear-gradient(var(--card), var(--card));
+}
+
+/* ────────────────────────────────────────────────────────────────
+   Utility classes
+   ──────────────────────────────────────────────────────────────── */
+
+/* Subtle grid background — indigo tint */
+.grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(99, 102, 241, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 102, 241, 0.05) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.grid-bg-dense {
+  background-image:
+    linear-gradient(to right, rgba(99, 102, 241, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 102, 241, 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Glow effects — indigo palette (full strength on dark) */
+.glow-cyan        { box-shadow: 0 0 24px rgba(99, 102, 241, 0.40); }
+.glow-cyan-strong { box-shadow: 0 0 32px rgba(99, 102, 241, 0.60); }
+.glow-green       { box-shadow: 0 0 24px rgba(99, 102, 241, 0.40); }
+.glow-purple      { box-shadow: 0 0 24px rgba(168, 85, 247, 0.35); }
+.glow-emerald     { box-shadow: 0 0 24px rgba(99, 102, 241, 0.40); }
+.glow-pink        { box-shadow: 0 0 24px rgba(236, 72, 153, 0.35); }
+.text-glow        { text-shadow: 0 0 12px currentColor; }
+
+/* Light mode — soften glows & grid so they don't muddy the off-white */
+html:not(.dark) .glow-cyan,
+html:not(.dark) .glow-cyan-strong,
+html:not(.dark) .glow-green,
+html:not(.dark) .glow-emerald,
+html:not(.dark) .glow-purple,
+html:not(.dark) .glow-pink { box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10); }
+html:not(.dark) .grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(99, 102, 241, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 102, 241, 0.04) 1px, transparent 1px);
+}
+
+/* Mono technical label */
+.mono-label {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.mono-label-sm {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+/* Animated pulse for live indicators */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.5); }
+  50%      { box-shadow: 0 0 0 6px rgba(99, 102, 241, 0); }
+}
+.pulse-cyan { animation: pulse-glow 2s infinite; }
+
+@keyframes pulse-emerald {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.5); }
+  50%      { box-shadow: 0 0 0 6px rgba(99, 102, 241, 0); }
+}
+.pulse-emerald { animation: pulse-emerald 2s infinite; }
+
+/* Gradient text helper — indigo to violet */
+.text-gradient-cyber {
+  background: linear-gradient(90deg, #818cf8 0%, #6366f1 50%, #4f46e5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Shadow utilities — theme-aware via CSS vars */
+.shadow-card     { box-shadow: var(--shadow-card); }
+.shadow-panel    { box-shadow: var(--shadow-panel); }
+.shadow-dropdown { box-shadow: var(--shadow-dropdown); }
+
+/* Card hover lift — indigo glow */
+.card-hover {
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+.card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(99, 102, 241, 0.4);
+  box-shadow: 0 0 32px rgba(99, 102, 241, 0.12);
+}
+html:not(.dark) .card-hover:hover {
+  border-color: rgba(99, 102, 241, 0.35);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.10);
+}
+
+/* Animated subtle border for emphasis cards */
+@keyframes border-pulse {
+  0%, 100% { border-color: rgba(99, 102, 241, 0.3); }
+  50%      { border-color: rgba(99, 102, 241, 0.6); }
+}
+.border-pulse { animation: border-pulse 3s ease infinite; }
