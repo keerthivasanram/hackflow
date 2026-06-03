@@ -36,7 +36,7 @@ function AlertTile({ icon: Icon, count, label, href, tone }: { icon: React.Eleme
 function HealthRow({ icon: Icon, label, value, ok }: { icon: React.ElementType; label: string; value: string; ok: boolean }) {
   return (
     <div className="flex items-center justify-between py-2">
-      <span className="flex items-center gap-2 text-sm text-slate-400"><Icon className="size-4 text-slate-500" />{label}</span>
+      <span className="flex items-center gap-2 text-sm text-muted-foreground"><Icon className="size-4 text-muted-foreground" />{label}</span>
       <span className={cn('text-sm font-semibold tabular-nums', ok ? 'text-emerald-300' : 'text-amber-300')}>{value}</span>
     </div>
   );
@@ -92,10 +92,10 @@ export default function PlatformOverview() {
                 <span className="mono-label-sm text-emerald-300">LIVE</span>
               </span>
             </div>
-            <Link href="/platform/activity" className="mono-label-sm text-slate-500 hover:text-emerald-300">VIEW ALL →</Link>
+            <Link href="/platform/activity" className="mono-label-sm text-muted-foreground hover:text-emerald-300">VIEW ALL →</Link>
           </div>
           {feed.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-500">Waiting for activity…</p>
+            <p className="py-8 text-center text-sm text-muted-foreground">Waiting for activity…</p>
           ) : (
             <ActivityFeed items={feed} max={8} />
           )}
@@ -108,7 +108,7 @@ export default function PlatformOverview() {
               <ServerCog className="size-4 text-emerald-400" />
               <h2 className="text-sm font-bold text-foreground">System Health</h2>
             </div>
-            <Link href="/platform/system" className="mono-label-sm text-slate-500 hover:text-emerald-300">DETAILS →</Link>
+            <Link href="/platform/system" className="mono-label-sm text-muted-foreground hover:text-emerald-300">DETAILS →</Link>
           </div>
           <div className="divide-y divide-border">
             <HealthRow icon={Cpu} label="API Uptime" value={health ? `${health.apiUptime.toFixed(2)}%` : '—'} ok={(health?.apiUptime ?? 100) >= 99.5} />

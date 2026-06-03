@@ -75,4 +75,36 @@ export const api = {
 
   delete: <T>(endpoint: string, options?: ApiOptions) =>
     apiRequest<T>(endpoint, { method: 'DELETE', ...options }),
+
+  /**
+   * Multipart upload — bypasses the JSON Content-Type so the browser sets the
+   * multipart boundary correctly. Returns the parsed JSON body like other helpers.
+   */
+  upload: async <T>(endpoint: string, file: File, fieldName = 'file'): Promise<T> => {
+    const form = new FormData();
+    form.append(fieldName, file);
+    const headers: Record<string, string> = {};
+    const token = getToken();
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const res = await fetch(`${API_BASE}${endpoint}`, { method: 'POST', headers, body: form });
+    if (!res.ok) {
+      const errorBody = await res.json().catch(() => ({ message: 'Upload failed' }));
+      throw new ApiError(errorBody.message || 'Upload failed', res.status, errorBody.code);
+    }
+    const text = await res.text();
+    const json = text ? JSON.parse(text) : {};
+    if (json && json.status === 'success' && 'data' in json) {
+      return json.data as T;
+    }
+    return json as T;
+  },
 };
+
+/** Resolve a server-relative upload URL to an absolute one. */
+export function absoluteUploadUrl(url?: string | null): string {
+  if (!url) return '';
+  if (/^https?:/.test(url)) return url;
+  // API_BASE looks like http://localhost:5000/api — strip the trailing /api for static files.
+  const origin = API_BASE.replace(/\/api\/?$/, '');
+  return `${origin}${url.startsWith('/') ? '' : '/'}${url}`;
+}

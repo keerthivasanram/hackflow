@@ -3,6 +3,7 @@ const config = require('../config/env');
 const { ApiError } = require('../middleware/errorHandler');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
+const analyticsService = require('../services/analytics.service');
 
 function makeToken() { return `inv_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`; }
 
@@ -89,4 +90,31 @@ const platformStats = asyncHandler(async (_req, res) => {
   });
 });
 
-module.exports = { submitRequest, listRequests, approveRequest, rejectRequest, listOrgs, setStatus, verify, setTrust, platformStats };
+// GET /organizations/public-list
+const listOrgsPublic = asyncHandler(async (req, res) => {
+  const q = { status: 'ACTIVE' };
+  if (req.query.search) {
+    q.name = { $regex: req.query.search, $options: 'i' };
+  }
+  const data = await Organization.find(q).sort({ name: 1 });
+  return sendSuccess(res, data.map((o) => ({
+    id: o.id || o._id,
+    name: o.name,
+    type: o.type,
+    hodName: o.hodName,
+    verified: o.verified
+  })));
+});
+
+// GET /organizations/:id/analytics
+const orgAnalytics = asyncHandler(async (req, res) => {
+  // Authorization: SUPER_ADMIN sees any; HOD/Coordinator only their own org.
+  const isPlatform = req.user?.roleKey === 'SUPER_ADMIN'
+    || (req.permissions || []).includes('platform:view_analytics');
+  if (!isPlatform && req.user?.institutionId !== req.params.id) {
+    throw new ApiError('You can only view your own organization\'s analytics.', 403);
+  }
+  return sendSuccess(res, await analyticsService.orgAnalytics(req.params.id));
+});
+
+module.exports = { submitRequest, listRequests, approveRequest, rejectRequest, listOrgs, setStatus, verify, setTrust, platformStats, listOrgsPublic, orgAnalytics };

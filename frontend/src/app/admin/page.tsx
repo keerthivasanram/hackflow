@@ -14,6 +14,7 @@ import { StatusBadge } from '@/components/common/StatusBadge';
 import { DonutChart } from '@/components/common/DonutChart';
 import { MiniBars } from '@/components/platform/MiniBars';
 import { AvatarWithFallback } from '@/components/common/AvatarWithFallback';
+import { CountUp } from '@/components/common/Counters';
 import { usePermissions } from '@/hooks/usePermissions';
 import { getAdminStats, type AdminStats } from '@/lib/services/admin.service';
 import { getOrgHackathons } from '@/lib/services/hackathon.service';
@@ -66,7 +67,9 @@ function StatCard({ icon: Icon, value, label, tile, iconColor, href }: {
       <div className={cn('inline-flex size-10 items-center justify-center rounded-xl bg-gradient-to-br', tile)}>
         <Icon className={cn('size-[18px]', iconColor)} />
       </div>
-      <p className="mt-3 text-2xl font-extrabold text-foreground tabular-nums leading-none">{value}</p>
+      <p className="mt-3 text-display tabular text-3xl text-foreground leading-none">
+        {typeof value === 'number' ? <CountUp to={value} /> : value}
+      </p>
       <p className="mt-1.5 text-xs text-muted-foreground">{label}</p>
     </>
   );
@@ -162,10 +165,10 @@ export default function AdminDashboardPage() {
       {/* Header */}
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="mono-label-sm text-brand mb-1">// ORGANIZATION</p>
+          <span className="inline-block rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-bold tracking-[0.18em] uppercase text-primary mb-2">// Organization</span>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
-              {institution?.name ?? 'Organization'} Control
+            <h1 className="text-display text-3xl text-foreground">
+              {institution?.name ?? 'Organization'} <span className="text-gradient-electric">Control</span>
             </h1>
             {role?.name && (
               <span className="rounded-md border border-primary/30 bg-brand-soft px-2 py-0.5 mono-label-sm text-accent-foreground">
@@ -180,9 +183,9 @@ export default function AdminDashboardPage() {
         {can('event:create') && (
           <Link
             href="/hackathon/create"
-            className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white shadow-panel hover:opacity-90 transition-all"
+            className="flex items-center gap-2 rounded-lg btn-electric px-4 py-2 text-sm font-bold active:scale-[0.98]"
           >
-            <Plus className="size-4" /> Create Event
+            <Plus className="size-4" /> Create event
           </Link>
         )}
       </div>

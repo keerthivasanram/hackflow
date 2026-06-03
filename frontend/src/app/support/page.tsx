@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { LifeBuoy, Loader2, Send, CheckCircle2, ShieldAlert, CreditCard, Wrench, HelpCircle } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
+import { BrowseShell } from '@/components/layout/BrowseShell';
 import { PageHeader } from '@/components/common/PageHeader';
 import { usePermissions } from '@/hooks/usePermissions';
 import { useAuth } from '@/hooks/useAuth';
@@ -69,7 +69,7 @@ export default function SupportPage() {
   }
 
   return (
-    <AppShell>
+    <BrowseShell>
       <PageHeader
         title="Help & Support"
         description="Raise an issue with the HackFlow team — it escalates to platform support."
@@ -140,6 +140,6 @@ export default function SupportPage() {
           )}
         </section>
       </div>
-    </AppShell>
+    </BrowseShell>
   );
 }

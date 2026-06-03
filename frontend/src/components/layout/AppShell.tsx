@@ -17,7 +17,7 @@ export function AppShell({ children, wide }: AppShellProps) {
       <aside className="hidden w-56 flex-shrink-0 flex-col border-r app-sidebar lg:flex">
         <div className="flex h-16 items-center px-5 border-b border-border flex-shrink-0">
           <Link href="/dashboard" className="flex items-center gap-2.5">
-            <div className="flex size-7 items-center justify-center rounded-lg bg-brand glow-cyan">
+            <div className="flex size-7 items-center justify-center rounded-lg gradient-electric shadow-card">
               <Zap className="size-4 text-white" />
             </div>
             <span className="text-base font-bold tracking-tight text-foreground">HackFlow</span>

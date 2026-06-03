@@ -26,7 +26,7 @@ const schema = z.object({
   prizePool: z.string().optional(),
   maxTeamSize: z.number().min(1).max(20),
   minTeamSize: z.number().min(1).max(20),
-  status: z.enum(['DRAFT', 'PENDING_REVIEW', 'PUBLISHED', 'ACTIVE', 'JUDGING', 'COMPLETED', 'REJECTED']),
+  status: z.enum(['DRAFT', 'PENDING_REVIEW', 'PUBLISHED', 'UPCOMING', 'ACTIVE', 'JUDGING', 'COMPLETED', 'REJECTED', 'ARCHIVED']),
   prizes: z.array(z.object({
     rank: z.number(),
     title: z.string().min(1),

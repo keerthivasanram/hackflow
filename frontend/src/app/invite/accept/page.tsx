@@ -75,6 +75,7 @@ function AcceptInner() {
   const params = useSearchParams();
   const token = params.get('token') ?? '';
   const setAuth = useAuthStore((s) => s.setAuth);
+  const user = useAuthStore((s) => s.user);
 
   const [invite, setInvite] = useState<Invitation | null>(null);
   const [loading, setLoading] = useState(true);
@@ -121,12 +122,25 @@ function AcceptInner() {
   useEffect(() => {
     if (step !== 3) return;
     if (countdown <= 0) {
-      router.push(invite?.kind === 'ORG_ADMIN' ? '/admin' : '/dashboard');
+      const ADMIN_PERMISSIONS = [
+        'institution:manage_users',
+        'institution:assign_roles',
+        'institution:view_analytics',
+        'event:edit_any',
+        'event:view_drafts',
+        'submission:lock',
+        'judge:assign_others',
+        'announcement:broadcast_institution',
+        'team:approve_registration',
+        'team:bulk_actions'
+      ];
+      const hasAdmin = user?.permissions?.some((p) => ADMIN_PERMISSIONS.includes(p)) || invite?.kind === 'ORG_ADMIN';
+      router.push(hasAdmin ? '/admin' : '/dashboard');
       return;
     }
     const t = setTimeout(() => setCountdown((c) => c - 1), 1000);
     return () => clearTimeout(t);
-  }, [step, countdown, router, invite?.kind]);
+  }, [step, countdown, router, invite?.kind, user?.permissions]);
 
   async function handleCreateAccount() {
     setSubmitting(true);
@@ -171,7 +185,19 @@ function AcceptInner() {
     );
   }
 
-  const isAdmin = invite.kind === 'ORG_ADMIN';
+  const ADMIN_PERMISSIONS = [
+    'institution:manage_users',
+    'institution:assign_roles',
+    'institution:view_analytics',
+    'event:edit_any',
+    'event:view_drafts',
+    'submission:lock',
+    'judge:assign_others',
+    'announcement:broadcast_institution',
+    'team:approve_registration',
+    'team:bulk_actions'
+  ];
+  const isAdmin = invite.kind === 'ORG_ADMIN' || user?.permissions?.some(p => ADMIN_PERMISSIONS.includes(p));
   const strength = passwordStrength(password);
   const passwordsMatch = password.length >= 8 && confirm === password;
   const step1Valid = name.trim().length > 0 && username.length >= 3 && usernameStatus === 'available';

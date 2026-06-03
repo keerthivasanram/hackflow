@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Loader2, X, Plus, CheckCircle } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
+import { BrowseShell } from '@/components/layout/BrowseShell';
 import { PageHeader } from '@/components/common/PageHeader';
 import { AvatarWithFallback } from '@/components/common/AvatarWithFallback';
 import { updateProfile, changePassword } from '@/lib/services/auth.service';
@@ -114,7 +114,7 @@ export default function SettingsPage() {
   if (!user) return null;
 
   return (
-    <AppShell>
+    <BrowseShell>
       <PageHeader
         title="Settings"
         description="Manage your account details and preferences."
@@ -245,6 +245,6 @@ export default function SettingsPage() {
           </form>
         </div>
       </div>
-    </AppShell>
+    </BrowseShell>
   );
 }

@@ -17,4 +17,11 @@ router.patch('/:id/trust', protect, authorize('platform:manage_institutions'), o
 router.get('/:id/memberships', protect, m.listByOrg);
 router.get('/:id/roles/:roleKey/members', protect, m.roleMembers);
 
+// Per-org analytics (HOD sees own; platform sees any)
+router.get('/:id/analytics', protect, authorize.any('institution:view_analytics', 'platform:view_analytics', 'platform:manage_institutions'), o.orgAnalytics);
+
+// Public searches & joins
+router.get('/public-list', protect, o.listOrgsPublic);
+router.post('/join', protect, m.joinOrg);
+
 module.exports = router;

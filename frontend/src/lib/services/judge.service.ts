@@ -29,6 +29,18 @@ export interface JudgeProject {
 export interface JudgeEvent {
   id: string;
   title: string;
+  status?: string;
+  effectiveStatus?: string;
+  scoringOpen?: boolean;
+}
+
+export interface JudgeSubmissionDetail {
+  submission: Submission;
+  score?: Score;
+  feedback?: Feedback;
+  scoringOpen?: boolean;
+  eventStatus?: string;
+  ownOrgBias?: boolean;
 }
 
 /** Events the judge can review = events that have at least one finalized submission. */
@@ -60,16 +72,16 @@ export async function getAssignedProjects(hackathonId?: string): Promise<JudgePr
   return api.get<JudgeProject[]>(`/judge/projects${query}`);
 }
 
-export async function getSubmissionForJudge(submissionId: string): Promise<{ submission: Submission; score?: Score; feedback?: Feedback }> {
+export async function getSubmissionForJudge(submissionId: string): Promise<JudgeSubmissionDetail> {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 200));
     const submission = await getSubmission(submissionId);
     const judgeId = currentJudgeId();
     const score = loadScores().find((s) => s.submissionId === submissionId && s.judgeId === judgeId);
     const feedback = loadFeedbacks().find((f) => f.submissionId === submissionId && f.judgeId === judgeId);
-    return { submission, score, feedback };
+    return { submission, score, feedback, scoringOpen: true, ownOrgBias: false };
   }
-  return api.get<{ submission: Submission; score?: Score; feedback?: Feedback }>(`/judge/submissions/${submissionId}`);
+  return api.get<JudgeSubmissionDetail>(`/judge/submissions/${submissionId}`);
 }
 
 /** Upsert this judge's score for a submission (one score per judge per submission). */

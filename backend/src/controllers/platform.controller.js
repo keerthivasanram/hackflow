@@ -1,6 +1,7 @@
 const { Hackathon, Submission, Judge, ActivityEntry } = require('../models');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
+const analyticsService = require('../services/analytics.service');
 
 // GET /platform/live-stats
 const liveStats = asyncHandler(async (_req, res) => {
@@ -42,4 +43,9 @@ const rejectEvent = asyncHandler(async (req, res) => {
   return sendSuccess(res, { ok: true });
 });
 
-module.exports = { liveStats, activity, events, eventsReview, approveEvent, rejectEvent };
+// GET /platform/analytics
+const analytics = asyncHandler(async (_req, res) => {
+  return sendSuccess(res, await analyticsService.platformAnalytics());
+});
+
+module.exports = { liveStats, activity, events, eventsReview, approveEvent, rejectEvent, analytics };

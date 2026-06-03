@@ -44,6 +44,7 @@ export const PERMISSIONS: PermissionDef[] = [
   { key: 'platform:manage_flags', name: 'Manage Feature Flags', description: 'Toggle global platform features & settings', category: 'Platform' },
   { key: 'platform:view_audit', name: 'View Audit Logs', description: 'Read the platform audit trail', category: 'Platform' },
   { key: 'platform:view_live', name: 'View Live Activity', description: 'Realtime activity & monitoring feeds', category: 'Platform' },
+  { key: 'platform:manage_question_bank', name: 'Manage Question Bank', description: 'Curate the central challenge bank — domains, subdomains, challenges', category: 'Platform' },
 
   // Institution — HOD-level
   { key: 'institution:manage_users', name: 'Manage Users', description: 'Add/remove users within institution', category: 'Institution' },
@@ -184,7 +185,13 @@ export const ROLE_PERMISSIONS: Record<SystemRoleKey, string[]> = {
   SUPPORT_AGENT: expand(['platform:manage_support', 'platform:view_live', 'profile:edit_self']),
   SECURITY_ANALYST: expand(['platform:view_security', 'platform:moderate', 'platform:view_audit', 'platform:view_live', 'profile:edit_self']),
   INSTITUTION_HOD: expand([
-    'institution:*',
+    // NOTE: 'institution:create_custom_role' is intentionally OMITTED — orgs can
+    // assign roles to users but cannot define new role types. Platform team owns
+    // the role catalog. (Stage 6 of the plan.)
+    'institution:manage_users',
+    'institution:assign_roles',
+    'institution:view_analytics',
+    'institution:configure_settings',
     'event:*',
     'team:*',
     'judge:*',

@@ -40,3 +40,6 @@ plan/tmp_extract2/
 
 # Portfolio (separate repository)
 portfolio/
+
+# Runtime upload directory (created on first upload)
+backend/uploads/

@@ -128,3 +128,30 @@ export async function getUploadSignedUrl(fileName: string, fileType: string): Pr
   }
   return api.post<{ url: string; key: string }>('/upload/signed-url', { fileName, fileType });
 }
+
+// ── Real uploads (Stage 9) ─────────────────────────────────────────
+export interface FileRef {
+  id: string;
+  name: string;
+  storedName: string;
+  scope: string;
+  size: number;
+  mimeType: string;
+  url: string;
+  uploadedAt: string;
+}
+
+/** Upload a single file to a scope bucket; returns the server-side FileRef. */
+export async function uploadFile(file: File, scope = 'submission'): Promise<FileRef> {
+  return api.upload<FileRef>(`/upload/${encodeURIComponent(scope)}`, file);
+}
+
+/** Attach a previously-uploaded file ref to a submission. Backend validates lifecycle + lock state. */
+export async function attachFileToSubmission(submissionId: string, fileRef: FileRef): Promise<Submission> {
+  return api.post<Submission>(`/submissions/${submissionId}/files`, { fileRef });
+}
+
+/** Remove a file from a submission (also unlinks the file on disk). */
+export async function detachFileFromSubmission(submissionId: string, fileId: string): Promise<Submission> {
+  return api.delete<Submission>(`/submissions/${submissionId}/files/${fileId}`);
+}

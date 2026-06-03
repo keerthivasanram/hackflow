@@ -191,8 +191,8 @@ export default function AdminTeamDetailPage({ params }: Props) {
                         className="flex items-center gap-2.5 rounded-md border border-border surface-inset px-3 py-2 hover:border-border hover:bg-muted/60 transition-all"
                       >
                         <FileText className="size-3.5 text-muted-foreground flex-shrink-0" />
-                        <span className="flex-1 text-[11px] font-medium text-foreground truncate">{f.fileName}</span>
-                        <span className="text-[10px] text-muted-foreground">{formatBytes(f.fileSize)}</span>
+                        <span className="flex-1 text-[11px] font-medium text-foreground truncate">{f.name ?? f.fileName}</span>
+                        <span className="text-[10px] text-muted-foreground">{formatBytes(f.size ?? f.fileSize ?? 0)}</span>
                       </a>
                     ))}
                   </div>

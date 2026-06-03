@@ -19,13 +19,31 @@ export function useAuth() {
         router.push('/platform');
         return;
       }
+      
+      const ADMIN_PERMISSIONS = [
+        'institution:manage_users',
+        'institution:assign_roles',
+        'institution:view_analytics',
+        'event:edit_any',
+        'event:view_drafts',
+        'submission:lock',
+        'judge:assign_others',
+        'announcement:broadcast_institution',
+        'team:approve_registration',
+        'team:bulk_actions'
+      ];
+      if (user.permissions?.some(p => ADMIN_PERMISSIONS.includes(p))) {
+        router.push('/admin');
+        return;
+      }
+
       const roleRoutes: Record<string, string> = {
         ADMIN: '/admin',
-        ORGANIZER: '/dashboard',
+        ORGANIZER: '/admin',  // organizers need the admin dashboard for event management
         JUDGE: '/judge',
-        PARTICIPANT: '/dashboard',
+        PARTICIPANT: '/hackathon',  // participants land directly in Browse Events — no dashboard
       };
-      router.push(roleRoutes[user.role] ?? '/dashboard');
+      router.push(roleRoutes[user.role] ?? '/hackathon');
     } finally {
       setLoading(false);
     }
@@ -36,7 +54,8 @@ export function useAuth() {
     try {
       const { user, token } = await registerService(data);
       setAuth(user, token);
-      router.push('/dashboard');
+      // New signups land in Browse Events — the participant entry point.
+      router.push('/hackathon');
     } finally {
       setLoading(false);
     }

@@ -1,6 +1,6 @@
 // Enums
 export type Role = 'PARTICIPANT' | 'ORGANIZER' | 'JUDGE' | 'ADMIN';
-export type HackathonStatus = 'DRAFT' | 'PENDING_REVIEW' | 'PUBLISHED' | 'ACTIVE' | 'JUDGING' | 'COMPLETED' | 'REJECTED';
+export type HackathonStatus = 'DRAFT' | 'PENDING_REVIEW' | 'PUBLISHED' | 'UPCOMING' | 'ACTIVE' | 'JUDGING' | 'COMPLETED' | 'REJECTED' | 'ARCHIVED';
 export type InviteStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'EXPIRED';
 export type NotificationType =
   | 'TEAM_INVITE'
@@ -122,6 +122,58 @@ export interface PlatformAnalytics {
   participationGrowth: { label: string; value: number }[];
   popularCategories: { label: string; value: number }[];
   geoSplit: { label: string; value: number }[];
+}
+
+// Stage 14 — real aggregated analytics from the backend.
+export interface Series { label: string; value: number }
+
+export interface PlatformAnalyticsV2 {
+  totals: {
+    events: number;
+    activeColleges: number;
+    users: number;
+    teams: number;
+    registrations: number;
+    submissions: number;
+    solves: number;
+    flagAttempts: number;
+    certificatesIssued: number;
+    bankChallenges: number;
+    bankAssignments: number;
+  };
+  eventStatusBreakdown: Series[];
+  eventCreationTrend: Series[];
+  userGrowthTrend: Series[];
+  submissionTrend: Series[];
+  solveTrend: Series[];
+  eventTypeMix: Series[];
+  popularCategories: Series[];
+  topOrgsByEvents: Series[];
+  antiCheat: { flagSuccessRate: number; rateLimitedTeams: number };
+  bankHealth: {
+    averageFreshness: number;
+    retiredCount: number;
+    mostReusedChallenges: Series[];
+  };
+}
+
+export interface OrgAnalytics {
+  totals: {
+    events: number;
+    members: number;
+    registrations: number;
+    teams: number;
+    submissions: number;
+    solves: number;
+    certificatesIssued: number;
+  };
+  eventStatusBreakdown: Series[];
+  funnel: Series[];
+  eventCreationTrend: Series[];
+  submissionTrend: Series[];
+  solveTrend: Series[];
+  topEventsByParticipation: Series[];
+  eventTypeMix: Series[];
 }
 
 export interface ReviewEvent {
@@ -271,6 +323,8 @@ export interface Institution {
   type: InstitutionType;
   logoUrl?: string;
   domain?: string;
+  /** Platform-verified flag — surfaced as a check on the org profile / module. */
+  verified?: boolean;
 }
 
 export interface UserRole {
@@ -406,6 +460,23 @@ export interface Hackathon {
   registeredCount?: number;
   createdAt: string;
   updatedAt: string;
+  // ── Lifecycle (Phase 3) — decorated by backend on every read ──
+  /** Authoritative status from the state machine (computed from dates). */
+  effectiveStatus?: HackathonStatus;
+  /** True when the event is in a read-only terminal/closed state. */
+  isReadOnly?: boolean;
+  /** True only when participants can edit/submit. */
+  submissionsOpen?: boolean;
+  /** True only during the judging window. */
+  judgingOpen?: boolean;
+  /** ISO timestamp the next phase transition fires at, or null. */
+  countdownTo?: string | null;
+  /** Human label for the countdown ('starts', 'submissions close', 'judging closes'). */
+  countdownLabel?: string | null;
+  judgingDeadline?: string;
+  completedAt?: string;
+  archivedAt?: string;
+  archiveDate?: string;
 }
 
 /** The platform's generic event record. Aliased to Hackathon during the
@@ -574,15 +645,25 @@ export interface Team {
   updatedAt: string;
 }
 
-// Submission
+// Submission file (Stage 9 — real uploads). Backend returns the new shape;
+// legacy aliases (fileUrl/fileName/fileSize) kept optional for any old data
+// still in dev databases. Readers should use `url ?? fileUrl`, etc.
 export interface SubmissionFile {
   id: string;
-  submissionId: string;
-  fileUrl: string;
-  fileType: FileType;
-  fileName: string;
-  fileSize: number;
+  submissionId?: string;
+  /** Server URL — `/uploads/<scope>/<storedName>`. Use absoluteUploadUrl() for an absolute href. */
+  url?: string;
+  name?: string;
+  size?: number;
+  mimeType?: string;
+  storedName?: string;
+  scope?: string;
   uploadedAt: string;
+  // Legacy field names — present on old data only.
+  fileUrl?: string;
+  fileName?: string;
+  fileSize?: number;
+  fileType?: FileType;
 }
 
 export interface Submission {
@@ -683,7 +764,19 @@ export interface LeaderboardEntry {
   totalScore: number;
   judgeCount: number;
   submission: Pick<Submission, 'id' | 'projectTitle' | 'techStack' | 'githubLink'> & { team?: Pick<Team, 'id' | 'name'> };
-  scores?: Score[];
+  scores?: Array<Score & { isOutlier?: boolean }>;
+  /** Per-criterion averages across all judges (0-10 each). Phase 5. */
+  criterionAverages?: {
+    innovation: number;
+    technicalComplexity: number;
+    uiUx: number;
+    scalability: number;
+    presentation: number;
+  };
+  /** Std-deviation of judge totals — high values signal judge disagreement. */
+  scoreStdDev?: number;
+  /** IDs of individual scores diverging >2σ from the mean. */
+  outlierScoreIds?: string[];
 }
 
 // ScoreFormData

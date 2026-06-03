@@ -8,6 +8,7 @@ const PERMISSION_KEYS = [
   'platform:review_org_requests', 'platform:review_events', 'platform:moderate',
   'platform:view_analytics', 'platform:send_broadcasts', 'platform:manage_support',
   'platform:view_security', 'platform:manage_flags', 'platform:view_audit', 'platform:view_live',
+  'platform:manage_question_bank',
   'institution:manage_users', 'institution:assign_roles', 'institution:create_custom_role',
   'institution:view_analytics', 'institution:configure_settings',
   'event:create', 'event:edit_own', 'event:edit_any', 'event:publish', 'event:delete', 'event:view_drafts',
@@ -53,7 +54,10 @@ const ROLE_PERMISSIONS = {
   EVENT_REVIEWER: expand(['platform:review_events', 'platform:review_org_requests', 'platform:view_live', 'profile:edit_self']),
   SUPPORT_AGENT: expand(['platform:manage_support', 'platform:view_live', 'profile:edit_self']),
   SECURITY_ANALYST: expand(['platform:view_security', 'platform:moderate', 'platform:view_audit', 'platform:view_live', 'profile:edit_self']),
-  INSTITUTION_HOD: expand(['institution:*', 'event:*', 'team:*', 'judge:*', 'challenge:*', 'announcement:*', 'report:*', 'mentor:*', 'submission:*', 'notification:*', 'profile:edit_self']),
+  // NOTE: 'institution:create_custom_role' is intentionally OMITTED — orgs can
+  // assign roles to users but cannot define new role types. Platform team owns
+  // the role catalog. (Stage 6 of the user's plan.)
+  INSTITUTION_HOD: expand(['institution:manage_users', 'institution:assign_roles', 'institution:view_analytics', 'institution:configure_settings', 'event:*', 'team:*', 'judge:*', 'challenge:*', 'announcement:*', 'report:*', 'mentor:*', 'submission:*', 'notification:*', 'profile:edit_self']),
   COORDINATOR: expand(['event:create', 'event:edit_own', 'event:publish', 'event:view_drafts', 'team:*', 'submission:lock', 'submission:unlock', 'announcement:create', 'judge:assign_others', 'mentor:assign_to_team', 'report:view_event', 'challenge:create', 'challenge:edit', 'challenge:release', 'profile:edit_self']),
   STAFF: expand(['team:approve_registration', 'team:reject_registration', 'team:manage_waitlist', 'team:bulk_actions', 'team:export_data', 'announcement:create', 'report:view_event', 'profile:edit_self']),
   FACULTY_JUDGE: expand(['judge:self_assign', 'judge:evaluate', 'judge:view_all_scores', 'profile:edit_self']),

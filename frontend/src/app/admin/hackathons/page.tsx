@@ -49,6 +49,20 @@ export default function AdminHackathonsPage() {
   const { can, canAny } = usePermissions();
   const canManageStatus = canAny(['event:publish', 'event:edit_any']);
   const canEdit = canAny(['event:edit_any', 'event:edit_own']);
+  // Stage 6 reshape: cross-org listing is platform-team only. Org HODs should
+  // use /admin/events (own-org) instead. Block direct navigation.
+  const isPlatform = canAny(['platform:view_telemetry', 'platform:manage_institutions']);
+  if (!isPlatform) {
+    return (
+      <AppShell>
+        <EmptyState
+          icon={Trophy}
+          title="Not available for organization admins"
+          description="Cross-organization event listings are managed by the platform team. Use 'Org Events' in the sidebar to manage your institution's events."
+        />
+      </AppShell>
+    );
+  }
 
   const [hackathons, setHackathons] = useState<Hackathon[]>([]);
   const [loading, setLoading] = useState(true);

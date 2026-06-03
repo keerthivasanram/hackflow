@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { DonutChart } from '@/components/common/DonutChart';
+import { CountUp } from '@/components/common/Counters';
 import { getMyTeam } from '@/lib/services/team.service';
 import { getHackathons } from '@/lib/services/hackathon.service';
 import type { Team, Hackathon } from '@/lib/types';
@@ -66,21 +67,23 @@ function Trend({ value, suffix = 'vs last 7d', flat }: { value: string; suffix?:
 // ─── Stat cards row ───────────────────────────────────────────────
 
 const STAT_CARDS = [
-  { icon: Users,    value: '147',     label: 'Participants',  trend: '12%', cls: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400' },
-  { icon: FileText, value: '28',      label: 'Submissions',   trend: '18%', cls: 'bg-blue-500/10 text-blue-600 dark:text-blue-400' },
-  { icon: Activity, value: '4',       label: 'Active Events', trend: '33%', cls: 'bg-purple-500/10 text-purple-600 dark:text-purple-400' },
-  { icon: Trophy,   value: '$15,000', label: 'Prize Pool',    flat: true,   cls: 'bg-amber-500/10 text-amber-600 dark:text-amber-400' },
+  { icon: Users,    to: 147,    prefix: '',  suffix: '',  label: 'Participants',  trend: '12%', cls: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400' },
+  { icon: FileText, to: 28,     prefix: '',  suffix: '',  label: 'Submissions',   trend: '18%', cls: 'bg-blue-500/10 text-blue-600 dark:text-blue-400' },
+  { icon: Activity, to: 4,      prefix: '',  suffix: '',  label: 'Active Events', trend: '33%', cls: 'bg-purple-500/10 text-purple-600 dark:text-purple-400' },
+  { icon: Trophy,   to: 15000,  prefix: '$', suffix: '',  label: 'Prize Pool',    flat: true,   cls: 'bg-amber-500/10 text-amber-600 dark:text-amber-400' },
 ];
 
 function StatCardsModule() {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-      {STAT_CARDS.map(({ icon: Icon, value, label, trend, flat, cls }) => (
-        <Panel key={label}>
-          <div className={cn('inline-flex size-8 items-center justify-center rounded-md', cls)}>
+      {STAT_CARDS.map(({ icon: Icon, to, prefix, suffix, label, trend, flat, cls }, i) => (
+        <Panel key={label} className="count-rise" >
+          <div className={cn('inline-flex size-8 items-center justify-center rounded-md', cls)} style={{ animationDelay: `${i * 60}ms` }}>
             <Icon className="size-3.5" />
           </div>
-          <p className="mt-3 text-2xl font-bold text-foreground tabular-nums leading-none">{value}</p>
+          <p className="mt-3 text-display tabular text-3xl text-foreground leading-none">
+            <CountUp to={to} prefix={prefix} suffix={suffix} />
+          </p>
           <p className="mt-1 text-[11px] text-muted-foreground">{label}</p>
           <Trend value={trend ?? ''} flat={flat} />
         </Panel>
@@ -92,10 +95,10 @@ function StatCardsModule() {
 // ─── Participation Overview ───────────────────────────────────────
 
 const PARTICIPATION = [
-  { icon: Users,     value: '1,247', label: 'Total Users',       trend: '18%', cls: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400' },
-  { icon: Calendar,  value: '28',    label: 'Total Events',      trend: '8%',  cls: 'bg-violet-500/10 text-violet-600 dark:text-violet-400' },
-  { icon: BarChart3, value: '4',     label: 'Active Now',        trend: '33%', cls: 'bg-blue-500/10 text-blue-600 dark:text-blue-400' },
-  { icon: Award,     value: '72%',   label: 'Avg. Participation', trend: '10%', cls: 'bg-amber-500/10 text-amber-600 dark:text-amber-400' },
+  { icon: Users,     to: 1247, suffix: '',  label: 'Total Users',        trend: '18%', cls: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400' },
+  { icon: Calendar,  to: 28,   suffix: '',  label: 'Total Events',       trend: '8%',  cls: 'bg-violet-500/10 text-violet-600 dark:text-violet-400' },
+  { icon: BarChart3, to: 4,    suffix: '',  label: 'Active Now',         trend: '33%', cls: 'bg-blue-500/10 text-blue-600 dark:text-blue-400' },
+  { icon: Award,     to: 72,   suffix: '%', label: 'Avg. Participation', trend: '10%', cls: 'bg-amber-500/10 text-amber-600 dark:text-amber-400' },
 ];
 
 function ParticipationModule() {
@@ -103,16 +106,18 @@ function ParticipationModule() {
     <Panel>
       <PanelHeader title="Participation Overview" action={<MonthDropdown />} />
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        {PARTICIPATION.map(({ icon: Icon, value, label, trend, cls }) => (
-          <div key={label} className="rounded-md surface-inset border p-2.5">
+        {PARTICIPATION.map(({ icon: Icon, to, suffix, label, trend, cls }, i) => (
+          <div key={label} className="rounded-md surface-inset border p-2.5 count-rise" style={{ animationDelay: `${i * 60}ms` }}>
             <div className={cn('inline-flex size-7 items-center justify-center rounded', cls)}>
               <Icon className="size-3" />
             </div>
-            <p className="mt-2 text-xl font-bold text-foreground tabular-nums leading-none">{value}</p>
+            <p className="mt-2 text-display tabular text-2xl text-foreground leading-none">
+              <CountUp to={to} suffix={suffix} />
+            </p>
             <p className="text-[10px] text-muted-foreground mt-1">{label}</p>
             <p className="mt-0.5 flex items-center gap-0.5 text-[10px]">
               <ArrowUp className="size-2.5 text-green-600 dark:text-green-400" />
-              <span className="font-semibold text-green-600 dark:text-green-400">{trend}</span>
+              <span className="font-semibold text-green-600 dark:text-green-400 tabular">{trend}</span>
             </p>
           </div>
         ))}
@@ -343,7 +348,7 @@ function MyTeamModule() {
                 <span className="text-[11px] font-semibold text-foreground tabular-nums">{team.members.length}</span>
                 <div className="flex -space-x-1.5">
                   {team.members.slice(0, 3).map((m) => (
-                    <span key={m.id} className="size-5 rounded-full bg-indigo-500/20 border border-card flex items-center justify-center text-[8px] font-bold text-indigo-600 dark:text-indigo-300">{initials(m.user.name)}</span>
+                    <span key={m.id} className="size-5 rounded-full bg-indigo-500/20 border border-card flex items-center justify-center text-[8px] font-bold text-indigo-600 dark:text-indigo-300">{initials(m.user?.name ?? '')}</span>
                   ))}
                   {team.members.length > 3 && (
                     <span className="size-5 rounded-full bg-muted border border-card flex items-center justify-center text-[8px] font-bold text-muted-foreground">+{team.members.length - 3}</span>
@@ -387,24 +392,146 @@ function MentorSessionsModule() {
   );
 }
 
+// ─── Organization Modules ──────────────────────────────────────────
+
+import { getPublicOrgs, joinOrganization, type PublicOrgInfo } from '@/lib/services/org.service';
+import { useAuthStore } from '@/store/authStore';
+import { Building, ShieldCheck, Check, Search } from 'lucide-react';
+
+export function MyOrganizationModule() {
+  const user = useAuthStore((s) => s.user);
+  if (!user?.institution) return null;
+  const isVerified = user.institution.verified ?? true;
+
+  return (
+    <Panel className="glow-cyan border-primary/20">
+      <PanelHeader title="My Organization" />
+      <div className="flex items-start gap-3 py-2">
+        <div className="flex size-9 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-400 flex-shrink-0">
+          <Building className="size-4.5" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-1.5">
+            <h4 className="text-xs font-bold text-foreground truncate">{user.institution.name}</h4>
+            {isVerified && <ShieldCheck className="size-3.5 text-emerald-400 flex-shrink-0" />}
+          </div>
+          <p className="text-[10px] text-muted-foreground mt-0.5 uppercase tracking-wider font-mono">{user.institution.type || 'COLLEGE'}</p>
+        </div>
+      </div>
+      <div className="mt-3 flex items-center gap-1.5 rounded-md bg-emerald-500/5 border border-emerald-500/20 px-2.5 py-1.5 text-[10px] text-emerald-400 font-medium">
+        <Check className="size-3 flex-shrink-0" />
+        <span>Registered Member (ID: {user.institution.id})</span>
+      </div>
+    </Panel>
+  );
+}
+
+export function JoinOrganizationModule() {
+  const user = useAuthStore((s) => s.user);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [results, setResults] = useState<PublicOrgInfo[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [joinLoading, setJoinLoading] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (user?.institution) return;
+    let active = true;
+    setLoading(true);
+    getPublicOrgs(searchQuery)
+      .then((res) => {
+        if (active) setResults(res);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [searchQuery, user?.institution]);
+
+  async function handleJoin(orgId: string) {
+    setJoinLoading(orgId);
+    try {
+      await joinOrganization(orgId);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setJoinLoading(null);
+    }
+  }
+
+  if (user?.institution) return null;
+
+  return (
+    <Panel>
+      <PanelHeader title="Join An Organization" />
+      <p className="text-[10px] text-muted-foreground mb-3 leading-relaxed">
+        Join your college or company to unlock private events, coordinate with your peers, and view custom dashboards.
+      </p>
+      
+      <div className="relative mb-3">
+        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search college or company..."
+          className="w-full rounded-md border border-border bg-input pl-8 pr-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-ring/25"
+        />
+      </div>
+
+      {loading ? (
+        <div className="flex justify-center py-4"><Loader2 className="size-4 animate-spin text-muted-foreground" /></div>
+      ) : results.length === 0 ? (
+        <p className="text-center py-4 text-[10px] text-muted-foreground">No active organizations found.</p>
+      ) : (
+        <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+          {results.map((org) => (
+            <div key={org.id} className="flex items-center justify-between gap-3 rounded-md border border-border p-2 hover:bg-muted transition-colors">
+              <div className="flex items-center gap-2 min-w-0">
+                <Building className="size-3.5 text-muted-foreground flex-shrink-0" />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1">
+                    <p className="text-[11px] font-semibold text-foreground truncate max-w-[120px]">{org.name}</p>
+                    {org.verified && <ShieldCheck className="size-3 text-emerald-400 flex-shrink-0" />}
+                  </div>
+                  <p className="text-[8px] text-muted-foreground font-mono uppercase tracking-wider">{org.type}</p>
+                </div>
+              </div>
+              <button
+                onClick={() => handleJoin(org.id)}
+                disabled={joinLoading !== null}
+                className="flex items-center gap-1 rounded bg-brand px-2 py-1 text-[9px] font-bold text-white shadow hover:opacity-90 transition-opacity disabled:opacity-50 flex-shrink-0"
+              >
+                {joinLoading === org.id ? <Loader2 className="size-2.5 animate-spin" /> : <UserPlus className="size-2.5" />}
+                Join
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </Panel>
+  );
+}
+
 // ─── Staff: Operations stat cards ─────────────────────────────────
 
 const STAFF_STATS = [
-  { icon: ClipboardCheck, value: '14', label: 'Pending',     cls: 'bg-amber-500/10 text-amber-600 dark:text-amber-400' },
-  { icon: CheckCircle2,   value: '38', label: 'Approved',    cls: 'bg-green-500/10 text-green-600 dark:text-green-400' },
-  { icon: Clock,          value: '6',  label: 'Waitlisted',  cls: 'bg-sky-500/10 text-sky-600 dark:text-sky-400' },
-  { icon: Megaphone,      value: '3',  label: 'Announcements', cls: 'bg-purple-500/10 text-purple-600 dark:text-purple-400' },
+  { icon: ClipboardCheck, to: 14, label: 'Pending',     cls: 'bg-amber-500/10 text-amber-600 dark:text-amber-400' },
+  { icon: CheckCircle2,   to: 38, label: 'Approved',    cls: 'bg-green-500/10 text-green-600 dark:text-green-400' },
+  { icon: Clock,          to: 6,  label: 'Waitlisted',  cls: 'bg-sky-500/10 text-sky-600 dark:text-sky-400' },
+  { icon: Megaphone,      to: 3,  label: 'Announcements', cls: 'bg-purple-500/10 text-purple-600 dark:text-purple-400' },
 ];
 
 function StaffStatCardsModule() {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      {STAFF_STATS.map(({ icon: Icon, value, label, cls }) => (
-        <Panel key={label}>
-          <div className={cn('inline-flex size-8 items-center justify-center rounded-md', cls)}>
+      {STAFF_STATS.map(({ icon: Icon, to, label, cls }, i) => (
+        <Panel key={label} className="count-rise" >
+          <div className={cn('inline-flex size-8 items-center justify-center rounded-md', cls)} style={{ animationDelay: `${i * 60}ms` }}>
             <Icon className="size-3.5" />
           </div>
-          <p className="mt-3 text-2xl font-bold text-foreground tabular-nums leading-none">{value}</p>
+          <p className="mt-3 text-display tabular text-3xl text-foreground leading-none">
+            <CountUp to={to} />
+          </p>
           <p className="mt-1 text-[11px] text-muted-foreground">{label}</p>
         </Panel>
       ))}
@@ -663,4 +790,6 @@ export const DASHBOARD_MODULES: DashboardModule[] = [
   { id: 'my-events',            title: 'My Events',            component: MyEventsModule,            anyOf: ['event:register', 'team:create', 'team:join'], zone: 'main', mainSpan: 2 },
   { id: 'my-team',              title: 'My Team',              component: MyTeamModule,              anyOf: ['team:create', 'team:join'], zone: 'rail' },
   { id: 'mentor-sessions',      title: 'Mentor Sessions',      component: MentorSessionsModule,      anyOf: ['mentor:request_session', 'team:create'], zone: 'rail' },
+  { id: 'my-organization',      title: 'My Organization',      component: MyOrganizationModule,      anyOf: ['event:register', 'team:create'], zone: 'rail' },
+  { id: 'join-organization',    title: 'Join An Organization',  component: JoinOrganizationModule,    anyOf: ['event:register', 'team:create'], zone: 'main', mainSpan: 2 },
 ];

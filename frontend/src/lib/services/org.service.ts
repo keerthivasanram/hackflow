@@ -174,3 +174,82 @@ export async function getPlatformStats(): Promise<PlatformStats> {
   }
   return api.get<PlatformStats>('/platform/stats');
 }
+
+export interface PublicOrgInfo {
+  id: string;
+  name: string;
+  type: string;
+  hodName?: string;
+  verified: boolean;
+}
+
+export async function getPublicOrgs(search?: string): Promise<PublicOrgInfo[]> {
+  if (USE_MOCK) {
+    await new Promise((r) => setTimeout(r, 300));
+    const mockOrgs: PublicOrgInfo[] = orgs.map((o) => ({
+      id: o.id,
+      name: o.name,
+      type: o.type,
+      verified: o.verified ?? false,
+      hodName: o.hodName,
+    }));
+    if (search) {
+      const q = search.toLowerCase();
+      return mockOrgs.filter((o) => o.name.toLowerCase().includes(q));
+    }
+    return mockOrgs;
+  }
+  const q = search ? `?search=${encodeURIComponent(search)}` : '';
+  return api.get<PublicOrgInfo[]>(`/organizations/public-list${q}`);
+}
+
+import { useAuthStore } from '@/store/authStore';
+
+export async function joinOrganization(organizationId: string): Promise<{ membership: any; organization: any }> {
+  if (USE_MOCK) {
+    await new Promise((r) => setTimeout(r, 400));
+    const u = useAuthStore.getState().user;
+    const allOrgs = await getOrganizations();
+    const org = allOrgs.find((o) => o.id === organizationId);
+    if (!org) throw new Error('Organization not found');
+
+    const updatedUser = u
+      ? {
+          ...u,
+          institution: { id: org.id, name: org.name, slug: org.slug || org.name.toLowerCase().replace(/ /g, '-'), type: org.type },
+          institutionId: org.id,
+          institutionName: org.name,
+        }
+      : null;
+
+    if (updatedUser) {
+      useAuthStore.getState().updateUser(updatedUser);
+    }
+
+    return {
+      membership: { id: 'mem-new', userId: u?.id, organizationId: org.id, status: 'ACTIVE' },
+      organization: org,
+    };
+  }
+  
+  const res = await api.post<{ membership: any; organization: any }>('/organizations/join', { organizationId });
+  
+  // Update the local auth state so the user's institution changes immediately on screen!
+  const u = useAuthStore.getState().user;
+  if (u && res.organization) {
+    const updatedUser = {
+      ...u,
+      institution: {
+        id: res.organization.id || res.organization._id,
+        name: res.organization.name,
+        slug: res.organization.slug || '',
+        type: res.organization.type || 'COLLEGE'
+      },
+      institutionId: res.organization.id || res.organization._id,
+      institutionName: res.organization.name
+    };
+    useAuthStore.getState().updateUser(updatedUser);
+  }
+
+  return res;
+}

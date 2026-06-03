@@ -51,10 +51,10 @@ export default function RequestOrganizationPage() {
 
         {done ? (
           <div className="rounded-2xl border border-primary/30 hero-surface p-8 text-center shadow-panel">
-            <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-brand-soft text-primary">
+            <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full gradient-electric text-white shadow-card">
               <CheckCircle2 className="size-7" />
             </div>
-            <h1 className="text-xl font-bold text-foreground">Request received</h1>
+            <h1 className="text-display text-3xl text-foreground">Request <span className="text-gradient-electric">received</span></h1>
             <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
               Thanks, {form.contactName.split(' ')[0] || 'there'}! Our team will review {form.orgName}&apos;s request and email{' '}
               <span className="text-primary">{form.contactEmail}</span> with next steps. On approval you&apos;ll get a link to set up your organization.
@@ -65,9 +65,9 @@ export default function RequestOrganizationPage() {
           </div>
         ) : (
           <>
-            <p className="mono-label-sm text-primary mb-2">// FOR ORGANIZATIONS</p>
-            <h1 className="text-3xl font-extrabold tracking-tight text-foreground">Request an organization account</h1>
-            <p className="mt-2 text-sm text-muted-foreground">Tell us about your college, university, or company. We review every request and set you up as the organization admin.</p>
+            <span className="inline-block rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-bold tracking-[0.18em] uppercase text-primary">// Host an event</span>
+            <h1 className="mt-3 text-display text-4xl text-foreground">Run hackathons at <span className="text-gradient-electric">arena scale</span></h1>
+            <p className="mt-3 text-sm text-muted-foreground">Tell us about your college, university, or company. We review every request and set you up as the organization admin in under 24 hours.</p>
 
             <form onSubmit={handleSubmit} className="mt-8 space-y-4 rounded-2xl border border-border hero-surface p-6 shadow-card">
               <div>
@@ -108,8 +108,8 @@ export default function RequestOrganizationPage() {
                 <textarea value={form.message} onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))} rows={3} className={`${INPUT} resize-none`} placeholder="What events do you plan to run?" />
               </div>
               <button type="submit" disabled={submitting || !form.orgName || !form.contactEmail}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand py-2.5 text-sm font-bold text-white shadow-card hover:opacity-90 disabled:opacity-50 transition-all">
-                {submitting && <Loader2 className="size-4 animate-spin" />} Submit Request
+                className="flex w-full items-center justify-center gap-2 rounded-lg btn-electric py-3 text-sm font-bold disabled:opacity-50 active:scale-[0.98]">
+                {submitting && <Loader2 className="size-4 animate-spin" />} Submit request
               </button>
               <p className="text-center text-xs text-muted-foreground">
                 Already have an account? <Link href="/login" className="text-primary hover:text-primary/80">Sign in</Link>

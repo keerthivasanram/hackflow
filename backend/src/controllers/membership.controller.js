@@ -62,4 +62,46 @@ const activateByInvitation = asyncHandler(async (req, res) => {
   return sendSuccess(res, m.toJSON());
 });
 
-module.exports = { listByOrg, listByUser, roleMembers, create, setStatus, activateByInvitation };
+// POST /organizations/join
+const joinOrg = asyncHandler(async (req, res) => {
+  const { organizationId } = req.body;
+  if (!organizationId) throw new ApiError('Organization ID is required', 400);
+
+  const { Organization, User } = require('../models');
+  const org = await Organization.findById(organizationId);
+  if (!org) throw new ApiError('Organization not found', 404);
+
+  // De-duplicate membership
+  await OrganizationMembership.deleteMany({ userId: req.user.id, organizationId: org.id });
+
+  // Create membership
+  const membership = await OrganizationMembership.create({
+    userId: req.user.id,
+    userName: req.user.name,
+    userEmail: req.user.email,
+    userAvatarUrl: req.user.avatarUrl,
+    organizationId: org.id,
+    organizationName: org.name,
+    roleId: 'role-participant',
+    roleKey: 'PARTICIPANT',
+    roleName: 'Participant',
+    scope: 'ORG',
+    status: 'ACTIVE',
+    activatedAt: new Date(),
+  });
+
+  // Update User profile details
+  await User.findByIdAndUpdate(req.user.id, {
+    institutionId: org.id,
+    institutionName: org.name,
+    roleId: 'role-participant'
+  });
+
+  // Increment organization userCount
+  org.userCount = (org.userCount || 0) + 1;
+  await org.save();
+
+  return sendSuccess(res, { membership: membership.toJSON(), organization: org.toJSON() }, 'Successfully joined organization');
+});
+
+module.exports = { listByOrg, listByUser, roleMembers, create, setStatus, activateByInvitation, joinOrg };

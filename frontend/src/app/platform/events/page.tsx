@@ -13,13 +13,15 @@ const STATUS_CLS: Record<HackathonStatus, string> = {
   DRAFT: 'bg-slate-500/10 text-slate-300 border-slate-600/40',
   PENDING_REVIEW: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
   PUBLISHED: 'bg-blue-500/10 text-blue-300 border-blue-500/30',
+  UPCOMING: 'bg-sky-500/10 text-sky-300 border-sky-500/30',
   ACTIVE: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
   JUDGING: 'bg-purple-500/10 text-purple-300 border-purple-500/30',
   COMPLETED: 'bg-slate-500/10 text-slate-400 border-slate-600/40',
   REJECTED: 'bg-red-500/10 text-red-300 border-red-500/30',
+  ARCHIVED: 'bg-slate-500/5 text-slate-500 border-slate-700/40',
 };
 
-const FILTERS: StatusFilter[] = ['ALL', 'ACTIVE', 'PUBLISHED', 'JUDGING', 'COMPLETED', 'DRAFT'];
+const FILTERS: StatusFilter[] = ['ALL', 'ACTIVE', 'PUBLISHED', 'JUDGING', 'COMPLETED', 'DRAFT', 'ARCHIVED'];
 
 export default function PlatformEventsPage() {
   const [events, setEvents] = useState<Row[]>([]);

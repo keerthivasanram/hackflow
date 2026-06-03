@@ -109,7 +109,7 @@ export default function PlatformLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 py-2.5 text-sm font-bold text-white shadow-lg shadow-indigo-900/40 hover:opacity-90 disabled:opacity-50 transition-all"
+            className="flex w-full items-center justify-center gap-2 rounded-lg btn-electric py-3 text-sm font-bold disabled:opacity-50 active:scale-[0.98]"
           >
             {loading && <Loader2 className="size-4 animate-spin" />}
             Enter Command Center

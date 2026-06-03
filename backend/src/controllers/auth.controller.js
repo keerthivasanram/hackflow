@@ -38,7 +38,27 @@ async function withPerms(userObj) {
   const institution = userObj.institutionId
     ? { id: userObj.institutionId, name: userObj.institutionName || 'Organization', slug: '', type: 'COLLEGE' }
     : undefined;
-  return { ...userObj, permissions, roleRef: roleRefFor(userObj), institution };
+
+  let roleRef;
+  if (userObj.roleId) {
+    const { ManagedRole } = require('../models');
+    const customRole = await ManagedRole.findById(userObj.roleId);
+    if (customRole) {
+      roleRef = {
+        id: customRole.id || customRole._id,
+        key: customRole.key,
+        name: customRole.name,
+        isSystem: false,
+        priority: customRole.priority || 45
+      };
+    }
+  }
+
+  if (!roleRef) {
+    roleRef = roleRefFor(userObj);
+  }
+
+  return { ...userObj, permissions, roleRef, institution };
 }
 
 const register = asyncHandler(async (req, res) => {

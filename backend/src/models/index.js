@@ -139,6 +139,13 @@ const Hackathon = model('Hackathon', {
   teamCount: { type: Number, default: 0 },
   submissionCount: { type: Number, default: 0 },
   registeredCount: { type: Number, default: 0 },
+  // Lifecycle (Phase 3): dates drive transitions; sweeper materializes them
+  // to `status`. `effectiveStatus` is computed on read for fresh accuracy.
+  judgingDeadline: Date,             // after submission close, judges score until this
+  completedAt: Date,
+  archivedAt: Date,
+  archiveDate: Date,                 // scheduled archive cutoff (default: completedAt + 30d)
+  lifecycleHistory: { type: [Mixed], default: [] }, // [{ from, to, at, reason }]
 });
 
 const Registration = model('Registration', {
@@ -266,6 +273,9 @@ const EventInviteLink = model('EventInviteLink', {
   maxUses: Number,
   usedCount: { type: Number, default: 0 },
   isActive: { type: Boolean, default: true },
+  // Stage 7 — temp access kinds. PARTICIPANT (default), JUDGE, or SPONSOR.
+  // JUDGE links provision an event-scoped judge account on accept.
+  kind: { type: String, enum: ['PARTICIPANT', 'JUDGE', 'SPONSOR'], default: 'PARTICIPANT', index: true },
 });
 
 // ─── Platform / orgs / challenges ─────────────────────────────────
@@ -305,15 +315,174 @@ const Challenge = model('Challenge', {
   basePoints: { type: Number, default: 100 },
   currentPoints: { type: Number, default: 100 },
   flagFormat: { type: String, default: 'HACKFLOW{...}' },
+  // Hashed flag — sha256(flag + FLAG_PEPPER). Plaintext is never stored.
+  flagHash: String,
   attachmentUrls: { type: [String], default: [] },
   isReleased: { type: Boolean, default: true },
   authorId: String,
-  hints: { type: [Mixed], default: [] },
+  hints: { type: [Mixed], default: [] }, // [{ id, order, text, pointCost }]
   solveCount: { type: Number, default: 0 },
+  firstBloodTeamId: String,
+  firstBloodAt: Date,
+  // Provenance: when this challenge was assigned from the central bank, these
+  // link back so the rotation engine can credit usage + flag rotation works.
+  bankChallengeId: { type: String, index: true },
+  assignmentId: { type: String, index: true },
+});
+
+// ─── Phase 4: Live event execution ────────────────────────────────
+// Recorded once per (team, challenge). Points snapshot at solve time so later
+// dynamic-scoring tweaks don't retroactively change the leaderboard.
+const Solve = model('Solve', {
+  hackathonId: { type: String, index: true },
+  challengeId: { type: String, index: true },
+  teamId: { type: String, index: true },
+  teamName: String,
+  userId: String,                                 // the team member who got the flag
+  userName: String,
+  points: Number,                                 // basePoints minus revealed-hint costs
+  hintCostsDeducted: { type: Number, default: 0 },
+  isFirstBlood: { type: Boolean, default: false },
+  solvedAt: { type: Date, default: Date.now },
+});
+
+// Every flag attempt (correct + incorrect) — feeds anti-cheat panels + rate limit.
+const FlagAttempt = model('FlagAttempt', {
+  hackathonId: { type: String, index: true },
+  challengeId: { type: String, index: true },
+  teamId: { type: String, index: true },
+  userId: String,
+  submittedFlag: String,                          // raw input — for share detection
+  isCorrect: { type: Boolean, default: false },
+  ipAddress: String,
+  userAgent: String,
+  attemptedAt: { type: Date, default: Date.now, index: true },
+});
+
+// ─── Phase 6: Certificates ─────────────────────────────────────────
+// Per-event template — organizer customizes copy/colors once, then bulk-issues.
+const CertificateTemplate = model('CertificateTemplate', {
+  hackathonId: { type: String, index: true, unique: true },
+  organizationId: String,
+  headline: { type: String, default: 'Certificate of Achievement' },
+  bodyTemplate: { type: String, default: 'awarded to {{recipientName}} for outstanding participation in {{eventTitle}}.' },
+  signatoryName: String,
+  signatoryTitle: String,
+  accentColor: { type: String, default: '#6366f1' },     // brand-default indigo
+  logoUrl: String,
+  // Default body lines per kind — override at issuance time if needed.
+  bodyByKind: { type: Mixed, default: {} },              // { WINNER: '...', PARTICIPATION: '...', JUDGE: '...' }
+});
+
+// One row per issued certificate. `verificationCode` is the public lookup id.
+const IssuedCertificate = model('IssuedCertificate', {
+  hackathonId: { type: String, index: true },
+  hackathonTitle: String,
+  organizationId: String,
+  recipientUserId: { type: String, index: true },
+  recipientName: String,
+  recipientEmail: String,
+  kind: { type: String, enum: ['WINNER', 'PARTICIPATION', 'JUDGE', 'ORGANIZER'], default: 'PARTICIPATION', index: true },
+  rank: Number,                                          // populated when kind === WINNER
+  projectTitle: String,                                  // populated for WINNER/PARTICIPATION on hackathons
+  teamName: String,
+  bodyText: String,                                      // final rendered body, frozen at issue time
+  signatoryName: String,
+  signatoryTitle: String,
+  accentColor: String,
+  // Public verification code — short hex. Looked up at /certificate/:code.
+  verificationCode: { type: String, index: true, unique: true },
+  issuedAt: { type: Date, default: Date.now },
+  issuedById: String,
+  revoked: { type: Boolean, default: false },
+  revokedReason: String,
+});
+
+// One row per (team, challenge, hint) — to enforce "reveal-once" + point deduction.
+const HintReveal = model('HintReveal', {
+  hackathonId: { type: String, index: true },
+  challengeId: { type: String, index: true },
+  hintId: { type: String, index: true },
+  teamId: { type: String, index: true },
+  userId: String,
+  pointCost: Number,
+  revealedAt: { type: Date, default: Date.now },
+});
+
+// ─── Question Bank (Phase 2 — IP moat) ────────────────────────────
+// Platform-team curated taxonomy: Domain → Subdomain → BankChallenge.
+// Org admins consume the bank via assignments; they never see its contents.
+
+const Domain = model('Domain', {
+  key: { type: String, index: true },            // 'WEB', 'CRYPTO', 'PWN', …
+  name: { type: String, required: true },
+  description: String,
+  iconKey: String,                                // lucide icon hint (e.g. 'Globe', 'Key')
+  colorKey: String,                               // brand swatch hint
+  order: { type: Number, default: 100 },
+  challengeCount: { type: Number, default: 0 },   // cached rollup
+});
+
+const Subdomain = model('Subdomain', {
+  domainId: { type: String, index: true },
+  key: String,                                    // 'XSS', 'SQLI', 'RSA', …
+  name: String,
+  description: String,
+  order: { type: Number, default: 100 },
+  challengeCount: { type: Number, default: 0 },
+});
+
+// The canonical challenge record. Per-event instances live in `Challenge`.
+const BankChallenge = model('BankChallenge', {
+  domainId: { type: String, index: true },
+  subdomainId: { type: String, index: true },
+  title: { type: String, required: true },
+  slug: { type: String, index: true },
+  description: String,
+  category: String,                               // mirrors domain.key for fast filters
+  difficulty: { type: String, default: 'MEDIUM' },// EASY | MEDIUM | HARD | INSANE
+  basePoints: { type: Number, default: 200 },
+  flagFormat: { type: String, default: 'HACKFLOW{...}' },
+  // Template flag — per-event assignments rotate this so the same bank entry
+  // can ship to many events without leak. Empty means "must be set on assign".
+  templateFlag: String,
+  attachmentUrls: { type: [String], default: [] },
+  hints: { type: [Mixed], default: [] },         // [{ id, order, text, pointCost }]
+  tags: { type: [String], default: [] },
+  authorId: String,
+  authorName: String,
+  isRetired: { type: Boolean, default: false },
+  // Rotation engine signals
+  freshnessScore: { type: Number, default: 100, index: true }, // 0-100, decays on use
+  usageCount: { type: Number, default: 0 },
+  lastUsedAt: Date,
+  reuseLockUntil: Date,                           // hard floor before next re-use
+  // Anti-reuse: track which orgs have run this before so we don't repeat for them.
+  usedByOrgIds: { type: [String], default: [] },
+});
+
+// The link between a Hackathon and a BankChallenge (one row per assignment).
+// Per-event flag override lives here so the same bank entry rotates safely.
+const ChallengeAssignment = model('ChallengeAssignment', {
+  bankChallengeId: { type: String, index: true },
+  hackathonId: { type: String, index: true },
+  organizationId: { type: String, index: true },
+  assignedById: String,
+  assignedByName: String,
+  // Per-event overrides
+  pointsOverride: Number,
+  flagOverride: String,
+  // Stamped at assign time so the rotation engine has cheap denormalized data.
+  bankChallengeTitle: String,
+  bankChallengeCategory: String,
+  bankChallengeDifficulty: String,
 });
 
 module.exports = {
   User, Institution, OrganizationMembership, ManagedRole, RoleOverride, Hackathon,
   Registration, Team, Submission, Score, Feedback, Judge, Notification, Announcement,
   ActivityEntry, Invitation, EventInviteLink, Organization, OrganizationRequest, Challenge,
+  Domain, Subdomain, BankChallenge, ChallengeAssignment,
+  Solve, FlagAttempt, HintReveal,
+  CertificateTemplate, IssuedCertificate,
 };

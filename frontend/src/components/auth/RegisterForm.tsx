@@ -76,8 +76,9 @@ export function RegisterForm() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-foreground">Create your account</h1>
-      <p className="mt-1.5 text-sm text-muted-foreground">Join thousands of builders on HackFlow</p>
+      <span className="inline-block rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-bold tracking-[0.18em] uppercase text-primary">// Join the arena</span>
+      <h1 className="mt-3 text-display text-4xl text-foreground">Pick a <span className="text-gradient-electric">side</span></h1>
+      <p className="mt-2 text-sm text-muted-foreground">Compete, organize, or judge — your call.</p>
 
       {/* Step indicator */}
       <div className="mt-6 flex items-center gap-2">
@@ -155,7 +156,7 @@ export function RegisterForm() {
             />
             {form1.formState.errors.confirmPassword && <p className="mt-1 text-xs text-red-500">{form1.formState.errors.confirmPassword.message}</p>}
           </div>
-          <button type="submit" className="w-full rounded-lg bg-primary py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors flex items-center justify-center gap-2">
+          <button type="submit" className="w-full rounded-lg btn-electric py-3 text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.98]">
             Continue <ChevronRight className="size-4" />
           </button>
         </form>
@@ -270,10 +271,10 @@ export function RegisterForm() {
           )}
 
           <div className="flex gap-3">
-            <button type="button" onClick={() => setStep(1)} className="flex-1 rounded-lg border border-border py-2.5 text-sm font-medium text-foreground hover:bg-muted transition-colors">
+            <button type="button" onClick={() => setStep(1)} className="flex-1 rounded-lg btn-secondary py-2.5 text-sm font-medium transition-colors">
               Back
             </button>
-            <button type="submit" disabled={isLoading} className="flex-1 rounded-lg bg-primary py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
+            <button type="submit" disabled={isLoading} className="flex-1 rounded-lg btn-electric py-3 text-sm font-bold disabled:opacity-50 flex items-center justify-center gap-2 active:scale-[0.98]">
               {isLoading && <Loader2 className="size-4 animate-spin" />}
               Create account
             </button>

@@ -322,7 +322,7 @@ function CreateRoleModal({ onClose, onCreated, institutionId }: CreateRoleModalP
 // Main page
 // ═══════════════════════════════════════════════════════════════════
 export default function RolesAdminPage() {
-  const { institution } = usePermissions();
+  const { institution, can } = usePermissions();
   const institutionId = institution?.id ?? 'inst-default';
 
   const [allRoles, setAllRoles] = useState<ManagedRole[]>([]);
@@ -453,7 +453,7 @@ export default function RolesAdminPage() {
     <AppShell>
       <PageHeader
         title="Roles"
-        description={institution ? `Custom roles for ${institution.name} — create, configure, and invite` : 'Create and manage roles'}
+        description={institution ? `Assign and configure roles for ${institution.name}` : 'Assign and configure roles'}
         breadcrumbs={[{ label: 'Admin', href: '/admin' }, { label: 'Roles' }]}
         actions={
           <Can permission="institution:create_custom_role">
@@ -464,6 +464,18 @@ export default function RolesAdminPage() {
           </Can>
         }
       />
+
+      {!can('institution:create_custom_role') && (
+        <div className="mb-5 flex items-start gap-3 rounded-xl border border-primary/30 bg-primary/[0.04] px-4 py-3 text-sm">
+          <ShieldCheck className="size-4 mt-0.5 flex-shrink-0 text-primary" />
+          <div>
+            <p className="font-bold text-foreground">Custom roles are managed by the platform team.</p>
+            <p className="mt-0.5 text-muted-foreground">
+              You can assign existing roles to members. To request a new custom role for your institution, contact platform support.
+            </p>
+          </div>
+        </div>
+      )}
 
       {roles.length === 0 ? (
         /* ── Empty state ─────────────────────────────────────────── */

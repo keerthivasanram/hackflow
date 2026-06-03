@@ -43,6 +43,16 @@ const errorHandler = (err, req, res, next) => {
         });
     }
 
+    // Multer file-upload errors → map to 400/413 with the underlying reason.
+    if (err.name === 'MulterError') {
+        const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+        return res.status(status).json({ status: 'error', message: err.message, code: err.code });
+    }
+    // Custom upload-service errors carry `.status`
+    if (err.status && err.status >= 400 && err.status < 500) {
+        return res.status(err.status).json({ status: 'error', message: err.message });
+    }
+
     // JWT errors
     if (err.name === 'JsonWebTokenError') {
         return res.status(401).json({ status: 'error', message: 'Invalid token.' });

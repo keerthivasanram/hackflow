@@ -38,14 +38,24 @@ app.use(morgan(config.nodeEnv === 'development' ? 'dev' : 'combined'));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+// Serve uploaded files from /uploads (static disk storage; swap to S3 later).
+const path = require('path');
+const { UPLOAD_ROOT } = require('./services/upload.service');
+app.use('/uploads', express.static(UPLOAD_ROOT, { maxAge: '1d', index: false }));
+
 // ─────────────────────────────────────────────────
 // HEALTH CHECK
 // ─────────────────────────────────────────────────
 app.get('/api/health', (req, res) => {
-    res.status(200).json({
-        status: 'success',
+    const mongoose = require('mongoose');
+    const dbStates = ['disconnected', 'connected', 'connecting', 'disconnecting'];
+    const dbState = dbStates[mongoose.connection.readyState] || 'unknown';
+    res.status(dbState === 'connected' ? 200 : 503).json({
+        status: dbState === 'connected' ? 'success' : 'degraded',
         message: 'HackFlow API is running!',
         environment: config.nodeEnv,
+        db: dbState,
+        uptimeSec: Math.round(process.uptime()),
         timestamp: new Date().toISOString(),
     });
 });
@@ -75,10 +85,21 @@ app.use('/api/events',        require('./routes/event.routes'));
 app.use('/api/organization-requests', require('./routes/org-request.routes'));
 app.use('/api/platform',      require('./routes/platform.routes'));
 app.use('/api/challenges',    require('./routes/challenge.routes'));
+app.use('/api/question-bank', require('./routes/question-bank.routes'));
+app.use('/api/certificates', require('./routes/certificate.routes'));
 app.post('/api/hints/:hintId/reveal', require('./middleware/auth').protect, require('./controllers/challenge.controller').revealHint);
 
-// Upload signed URL (stub: returns a local path key)
-app.post('/api/upload/signed-url', require('./middleware/auth').protect, require('./controllers/submission.controller').signedUrl);
+// File uploads — multipart/form-data, local-disk backend.
+// Field name in form must be `file`. Path is `/api/upload/:scope`.
+const { upload } = require('./services/upload.service');
+const uploadController = require('./controllers/upload.controller');
+const { protect: protectFiles } = require('./middleware/auth');
+app.post('/api/upload/:scope', protectFiles, upload.single('file'), uploadController.uploadOne);
+app.post('/api/submissions/:id/files', protectFiles, uploadController.attachToSubmission);
+app.delete('/api/submissions/:id/files/:fileId', protectFiles, uploadController.detachFromSubmission);
+
+// Legacy signed-url stub — kept for backward compat if any client still calls it.
+app.post('/api/upload/signed-url', protectFiles, require('./controllers/submission.controller').signedUrl);
 
 // ─────────────────────────────────────────────────
 // 404 HANDLER

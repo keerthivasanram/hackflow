@@ -50,7 +50,13 @@ export function Topbar() {
                 <AvatarWithFallback name={user.name} avatarUrl={user.avatarUrl} size="sm" />
                 <div className="hidden lg:block text-left">
                   <p className="text-sm font-medium text-foreground leading-none">{user.name}</p>
-                  <RoleBadge role={user.role} className="mt-0.5 scale-90 origin-left" />
+                  {user.roleRef?.name ? (
+                    <span className="inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider mt-0.5 scale-90 origin-left bg-purple-500/10 text-purple-300 border-purple-500/30">
+                      {user.roleRef.name}
+                    </span>
+                  ) : (
+                    <RoleBadge role={user.role} className="mt-0.5 scale-90 origin-left" />
+                  )}
                 </div>
                 <ChevronDown className="size-3.5 text-muted-foreground hidden lg:block" />
               </button>

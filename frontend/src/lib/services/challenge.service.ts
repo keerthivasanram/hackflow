@@ -85,17 +85,10 @@ export async function getChallenge(challengeId: string): Promise<Challenge> {
 export async function submitFlag(
   challengeId: string,
   flagAttempt: string,
-  userId?: string,
 ): Promise<FlagSubmissionResult> {
-  // Validation is ALWAYS server-side — even in mock mode it goes through the
-  // Next.js Route Handler, which hashes & compares the flag server-side. The
-  // client never validates flags or sees the flag/hash.
-  const res = await fetch(`/api/challenges/${challengeId}/submit`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ flag: flagAttempt, userId: userId ?? 'demo-user' }),
-  });
-  return (await res.json()) as FlagSubmissionResult;
+  // Plaintext flag goes to the API, gets hashed + constant-time compared on the
+  // server. Client never has the hash. Rate-limited server-side (5 / 60s / team).
+  return api.post<FlagSubmissionResult>(`/challenges/${challengeId}/submit`, { flag: flagAttempt });
 }
 
 export async function revealHint(hintId: string): Promise<Hint> {
@@ -106,15 +99,25 @@ export async function revealHint(hintId: string): Promise<Hint> {
   return api.post<Hint>(`/hints/${hintId}/reveal`, {});
 }
 
-export async function getCtfLeaderboard(hackathonId: string): Promise<{ teamId: string; teamName: string; totalPoints: number; solveCount: number; lastSolveAt?: string }[]> {
+export interface CtfLeaderboardEntry {
+  rank: number;
+  teamId: string;
+  teamName: string;
+  totalPoints: number;
+  solveCount: number;
+  firstBloods?: number;
+  lastSolveAt?: string;
+}
+
+export async function getCtfLeaderboard(hackathonId: string): Promise<CtfLeaderboardEntry[]> {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 400));
     return [
-      { teamId: 't1', teamName: 'Crypto Crusaders', totalPoints: 1850, solveCount: 6, lastSolveAt: '2025-09-21T14:23:00Z' },
-      { teamId: 't2', teamName: 'Buffer Overlords', totalPoints: 1650, solveCount: 5, lastSolveAt: '2025-09-21T13:45:00Z' },
-      { teamId: 't3', teamName: 'Hash Hunters', totalPoints: 1420, solveCount: 5, lastSolveAt: '2025-09-21T12:30:00Z' },
-      { teamId: 't4', teamName: 'Stack Smashers', totalPoints: 1200, solveCount: 4, lastSolveAt: '2025-09-21T11:15:00Z' },
-      { teamId: 't5', teamName: 'Packet Pirates', totalPoints: 980, solveCount: 4, lastSolveAt: '2025-09-21T10:50:00Z' },
+      { rank: 1, teamId: 't1', teamName: 'Crypto Crusaders', totalPoints: 1850, solveCount: 6, lastSolveAt: '2025-09-21T14:23:00Z' },
+      { rank: 2, teamId: 't2', teamName: 'Buffer Overlords', totalPoints: 1650, solveCount: 5, lastSolveAt: '2025-09-21T13:45:00Z' },
+      { rank: 3, teamId: 't3', teamName: 'Hash Hunters', totalPoints: 1420, solveCount: 5, lastSolveAt: '2025-09-21T12:30:00Z' },
+      { rank: 4, teamId: 't4', teamName: 'Stack Smashers', totalPoints: 1200, solveCount: 4, lastSolveAt: '2025-09-21T11:15:00Z' },
+      { rank: 5, teamId: 't5', teamName: 'Packet Pirates', totalPoints: 980, solveCount: 4, lastSolveAt: '2025-09-21T10:50:00Z' },
     ];
   }
   return api.get(`/hackathons/${hackathonId}/ctf-leaderboard`);

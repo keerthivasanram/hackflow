@@ -1,4 +1,4 @@
-const { Registration } = require('../models');
+const { Registration, Team } = require('../models');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
 
@@ -7,7 +7,27 @@ const list = asyncHandler(async (req, res) => {
   const q = { hackathonId: req.params.id };
   if (req.query.status) q.status = req.query.status;
   const data = await Registration.find(q).sort({ registeredAt: -1 });
-  return sendSuccess(res, data.map((r) => r.toJSON()));
+
+  // Dynamically resolve team details in real-time to ensure roster accuracy
+  const populated = await Promise.all(
+    data.map(async (r) => {
+      const obj = r.toJSON();
+      const userTeam = await Team.findOne({
+        hackathonId: req.params.id,
+        $or: [
+          { leaderId: obj.userId },
+          { 'members.userId': obj.userId }
+        ]
+      });
+      if (userTeam) {
+        obj.teamId = userTeam.id || userTeam._id;
+        obj.team = { id: userTeam.id || userTeam._id, name: userTeam.name };
+      }
+      return obj;
+    })
+  );
+
+  return sendSuccess(res, populated);
 });
 
 // POST /registrations/bulk-approve  { ids }

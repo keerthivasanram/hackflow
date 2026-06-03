@@ -75,14 +75,14 @@ export function ProjectReviewCard({ submission }: Props) {
             {submission.files.map((f) => (
               <a
                 key={f.id}
-                href={f.fileUrl}
+                href={f.url ?? f.fileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-3 rounded-lg border border-border px-3 py-2.5 hover:bg-muted transition-colors"
               >
                 <FileText className="size-4 text-muted-foreground shrink-0" />
-                <span className="flex-1 text-sm text-foreground truncate">{f.fileName}</span>
-                <span className="text-xs text-muted-foreground">{formatFileSize(f.fileSize)}</span>
+                <span className="flex-1 text-sm text-foreground truncate">{f.name ?? f.fileName}</span>
+                <span className="text-xs text-muted-foreground">{formatFileSize(f.size ?? f.fileSize ?? 0)}</span>
                 <ExternalLink className="size-3.5 text-muted-foreground" />
               </a>
             ))}

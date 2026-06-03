@@ -7,7 +7,7 @@ import { usePermissions } from '@/hooks/usePermissions';
 import {
   LayoutDashboard, Search, Users, Trophy, Plus,
   Star, BookOpen, Megaphone, Gavel, UserCog,
-  LayoutGrid, Headphones, ClipboardCheck, LifeBuoy, UsersRound, Lock, ShieldCheck,
+  LayoutGrid, Headphones, ClipboardCheck, LifeBuoy, UsersRound, Lock, ShieldCheck, BarChart3,
 } from 'lucide-react';
 
 interface NavItem {
@@ -53,10 +53,13 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/admin', label: 'Overview', icon: LayoutGrid, exact: true, anyOf: ['institution:view_analytics', 'event:view_drafts', 'team:approve_registration', 'platform:view_telemetry'], group: 'admin' },
   { href: '/admin/users', label: 'Users', icon: Users, permission: 'institution:manage_users', group: 'admin' },
   { href: '/admin/roles', label: 'Roles & Permissions', icon: UserCog, permission: 'institution:assign_roles', group: 'admin' },
-  { href: '/admin/hackathons', label: 'All Events', icon: BookOpen, anyOf: ['event:edit_any', 'event:view_drafts'], group: 'admin' },
+  // Cross-org event view — platform team only (HOD has event:edit_any too but
+  // shouldn't see other orgs' events). Stage 6 reshape.
+  { href: '/admin/hackathons', label: 'All Events (Platform)', icon: BookOpen, anyOf: ['platform:view_telemetry', 'platform:manage_institutions'], group: 'admin' },
   { href: '/admin/events', label: 'Org Events', icon: Lock, anyOf: ['event:create', 'event:edit_any', 'event:publish'], group: 'admin' },
   { href: '/admin/judges', label: 'Judges', icon: Gavel, permission: 'judge:assign_others', group: 'admin' },
   { href: '/admin/teams', label: 'Teams', icon: UsersRound, anyOf: ['team:approve_registration', 'institution:view_analytics'], group: 'admin' },
+  { href: '/admin/analytics', label: 'Analytics', icon: BarChart3, permission: 'institution:view_analytics', group: 'admin' },
   { href: '/admin/announcements', label: 'Announcements', icon: Megaphone, anyOf: ['announcement:broadcast_institution', 'announcement:create'], group: 'admin' },
 ];
 

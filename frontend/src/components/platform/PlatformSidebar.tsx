@@ -7,7 +7,7 @@ import { usePermissions } from '@/hooks/usePermissions';
 import {
   LayoutGrid, Building2, CalendarDays, Inbox, Activity, ShieldAlert,
   BarChart3, Megaphone, LifeBuoy, ServerCog, ScrollText, SlidersHorizontal,
-  Zap, ChevronLeft,
+  Zap, ChevronLeft, Library, KeyRound,
 } from 'lucide-react';
 
 interface PlatformNavItem {
@@ -36,6 +36,8 @@ const NAV: PlatformNavItem[] = [
   { href: '/platform/events', label: 'Events', icon: CalendarDays, anyOf: ['platform:review_events', 'platform:view_telemetry'], group: 'govern' },
   { href: '/platform/approvals', label: 'Approvals', icon: Inbox, anyOf: ['platform:review_org_requests', 'platform:review_events'], group: 'govern' },
   { href: '/platform/moderation', label: 'Moderation', icon: ShieldAlert, permission: 'platform:moderate', group: 'govern' },
+  { href: '/platform/question-bank', label: 'Question Bank', icon: Library, anyOf: ['platform:manage_question_bank', 'platform:manage_institutions'], group: 'govern' },
+  { href: '/platform/roles', label: 'Org Roles', icon: KeyRound, permission: 'platform:manage_institutions', group: 'govern' },
 
   { href: '/platform/notifications', label: 'Notifications', icon: Megaphone, permission: 'platform:send_broadcasts', group: 'ops' },
   { href: '/platform/support', label: 'Support', icon: LifeBuoy, permission: 'platform:manage_support', group: 'ops' },

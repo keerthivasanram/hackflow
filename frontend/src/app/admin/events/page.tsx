@@ -5,7 +5,7 @@ import Link from 'next/link';
 import {
   Lock, Link2, Globe, Plus, Copy, Check, RefreshCw, Pencil,
   Users, BarChart2, CalendarDays, Eye, EyeOff, Loader2, X,
-  ExternalLink, Play, Trophy,
+  ExternalLink, Play, Trophy, Flag, Award,
 } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -512,7 +512,7 @@ export default function AdminOrgEventsPage() {
 
                     {/* Invite link button */}
                     <td className="hidden px-4 py-3 sm:table-cell">
-                      {event.accessMode === 'INVITE_LINK' ? (
+                      {event.accessMode && event.accessMode !== 'PUBLIC' && event.institutionId ? (
                         <button
                           onClick={() => setInviteModal(event)}
                           className="flex items-center gap-1.5 rounded-md border border-amber-500/25 bg-amber-500/8 px-2.5 py-1 text-[11px] font-medium text-amber-300 hover:bg-amber-500/15 transition-colors"
@@ -520,8 +520,6 @@ export default function AdminOrgEventsPage() {
                           <Link2 className="size-3" />
                           Manage Link
                         </button>
-                      ) : event.accessMode === 'ORG_MEMBERS_ONLY' ? (
-                        <span className="text-[11px] text-muted-foreground">Org members only</span>
                       ) : (
                         <span className="text-[11px] text-muted-foreground">Public</span>
                       )}
@@ -562,6 +560,20 @@ export default function AdminOrgEventsPage() {
                           title="Manage registrations"
                         >
                           <Users className="size-3.5" />
+                        </Link>
+                        <Link
+                          href={`/admin/events/${event.id}/challenges`}
+                          className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                          title="Manage challenges (bank assignments)"
+                        >
+                          <Flag className="size-3.5" />
+                        </Link>
+                        <Link
+                          href={`/admin/events/${event.id}/certificates`}
+                          className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                          title="Certificates"
+                        >
+                          <Award className="size-3.5" />
                         </Link>
                       </div>
                     </td>

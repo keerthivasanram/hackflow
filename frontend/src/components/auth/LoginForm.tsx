@@ -39,9 +39,9 @@ export function LoginForm() {
 
   return (
     <div>
-      <span className="mono-label text-primary">Authenticate</span>
-      <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-foreground">Welcome back</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Sign in to access your dashboard</p>
+      <span className="inline-block rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-bold tracking-[0.18em] uppercase text-primary">// Authenticate</span>
+      <h1 className="mt-3 text-display text-4xl text-foreground">Enter the <span className="text-gradient-electric">arena</span></h1>
+      <p className="mt-2 text-sm text-muted-foreground">Sign in to compete, host, or judge.</p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5">
         {serverError && (
@@ -109,10 +109,10 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full rounded-lg bg-brand py-2.5 text-sm font-bold text-white shadow-card hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="w-full rounded-lg btn-electric py-3 text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-[0.98]"
         >
           {isLoading && <Loader2 className="size-4 animate-spin" />}
-          Sign in
+          Enter the arena
         </button>
       </form>
 

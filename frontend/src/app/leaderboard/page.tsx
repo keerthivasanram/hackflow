@@ -3,8 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Trophy, Users, Calendar, ArrowRight } from 'lucide-react';
-import { AppShell } from '@/components/layout/AppShell';
-import { PageHeader } from '@/components/common/PageHeader';
+import { BrowseShell } from '@/components/layout/BrowseShell';
 import { LoadingState } from '@/components/common/LoadingState';
 import { EmptyState } from '@/components/common/EmptyState';
 import { StatusBadge } from '@/components/common/StatusBadge';
@@ -45,23 +44,21 @@ export default function LeaderboardBrowserPage() {
   }, [user?.institution?.id]);
 
   return (
-    <AppShell>
-      {/* Hero banner */}
-      <div className="relative mb-6 overflow-hidden rounded-2xl border border-primary/20 hero-surface p-8 shadow-card">
-        <div className="absolute inset-0 grid-bg pointer-events-none" />
-        <div className="pointer-events-none absolute -right-24 -top-24 size-56 rounded-full bg-indigo-500/15 blur-[100px]" />
-        <div className="pointer-events-none absolute -left-24 -bottom-24 size-56 rounded-full bg-purple-500/15 blur-[100px]" />
+    <BrowseShell>
+      {/* Hero */}
+      <section className="relative mb-8 overflow-hidden rounded-2xl border border-border p-8 sm:p-10">
+        <div className="absolute inset-0 mesh-hero opacity-80 pointer-events-none" />
+        <div className="absolute inset-0 grid-bg opacity-30 pointer-events-none" />
         <div className="relative">
-          <p className="mono-label-sm text-primary mb-2">// RANKINGS</p>
-          <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">Leaderboards</h1>
-          <p className="mt-1.5 text-muted-foreground">See the top teams from completed and ongoing hackathons</p>
+          <span className="inline-block rounded-md border border-primary/30 bg-primary/10 px-2 py-1 text-[10px] font-bold tracking-[0.18em] uppercase text-primary">// Rankings</span>
+          <h1 className="mt-3 text-display text-4xl sm:text-5xl text-foreground leading-[1.05]">
+            All <span className="text-gradient-electric">leaderboards</span>
+          </h1>
+          <p className="mt-3 max-w-xl text-sm text-muted-foreground">
+            Pick an event to see live or final rankings. Every flag, every score, every place.
+          </p>
         </div>
-      </div>
-
-      <PageHeader
-        title="All Leaderboards"
-        description="Browse rankings by hackathon event."
-      />
+      </section>
 
       {loading ? (
         <LoadingState variant="grid" count={4} />
@@ -73,39 +70,40 @@ export default function LeaderboardBrowserPage() {
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {hackathons.map((h) => (
+          {hackathons.map((h, i) => (
             <Link
               key={h.id}
               href={`/leaderboard/${h.id}`}
-              className="group rounded-xl border border-border bg-card p-5 card-hover"
+              className="group block rounded-xl border border-border bg-card p-5 tilt-hover count-rise"
+              style={{ animationDelay: `${Math.min(i, 12) * 50}ms` }}
             >
               <div className="flex items-start justify-between gap-3 mb-3">
-                <div className="flex size-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400 flex-shrink-0">
+                <div className="flex size-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500 flex-shrink-0">
                   <Trophy className="size-5" />
                 </div>
                 <StatusBadge status={h.status} size="sm" />
               </div>
-              <h3 className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2">
+              <h3 className="text-display text-base text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-tight">
                 {h.title}
               </h3>
-              {h.theme && <p className="text-xs text-muted-foreground mt-0.5">{h.theme}</p>}
-              <div className="mt-3 flex items-center gap-3 text-xs text-muted-foreground">
+              {h.theme && <p className="text-xs text-muted-foreground mt-1">{h.theme}</p>}
+              <div className="mt-3 flex items-center gap-4 text-xs text-muted-foreground tabular">
                 {h.teamCount !== undefined && (
-                  <span className="flex items-center gap-1">
+                  <span className="inline-flex items-center gap-1">
                     <Users className="size-3.5" />{h.teamCount} teams
                   </span>
                 )}
-                <span className="flex items-center gap-1">
+                <span className="inline-flex items-center gap-1">
                   <Calendar className="size-3.5" />{formatDate(h.endDate)}
                 </span>
               </div>
-              <div className="mt-3 flex items-center gap-1 text-xs font-medium text-primary">
-                View Rankings <ArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
+              <div className="mt-4 flex items-center gap-1 text-xs font-bold tracking-wider uppercase text-primary">
+                View rankings <ArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
               </div>
             </Link>
           ))}
         </div>
       )}
-    </AppShell>
+    </BrowseShell>
   );
 }

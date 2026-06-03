@@ -287,3 +287,12 @@ export async function getPlatformAnalytics(): Promise<PlatformAnalytics> {
     totalEvents: 0, activeColleges: 0, participationGrowth: [], popularCategories: [], geoSplit: [],
   }));
 }
+
+// Stage 14 — real, aggregated analytics from the backend.
+import type { PlatformAnalyticsV2, OrgAnalytics } from '@/lib/types';
+
+export const getPlatformAnalyticsV2 = () =>
+  api.get<PlatformAnalyticsV2>('/platform/analytics');
+
+export const getOrgAnalytics = (organizationId: string) =>
+  api.get<OrgAnalytics>(`/organizations/${organizationId}/analytics`);

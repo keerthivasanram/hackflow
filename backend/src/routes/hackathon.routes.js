@@ -3,6 +3,7 @@ const c = require('../controllers/hackathon.controller');
 const reg = require('../controllers/registration.controller');
 const sub = require('../controllers/submission.controller');
 const ch = require('../controllers/challenge.controller');
+const cert = require('../controllers/certificate.controller');
 const { protect } = require('../middleware/auth');
 const { authorize } = require('../middleware/authorize');
 
@@ -31,5 +32,12 @@ router.patch('/:id/results-published', protect, authorize('event:publish'), c.se
 router.post('/:id/winners', protect, authorize('event:publish'), c.declareWinners);
 router.delete('/:id', protect, authorize('event:delete'), c.remove);
 router.post('/:id/announcements', protect, authorize.any('announcement:create', 'announcement:broadcast_institution'), c.createAnnouncement);
+
+// Certificates — template + issuance scoped to an event (org admin / organizer)
+router.get('/:id/certificate-template', protect, authorize.any('event:edit_own', 'event:edit_any', 'event:publish'), cert.getTemplate);
+router.put('/:id/certificate-template', protect, authorize.any('event:edit_own', 'event:edit_any', 'event:publish'), cert.upsertTemplate);
+router.get('/:id/certificates/preview', protect, authorize.any('event:edit_own', 'event:edit_any', 'event:publish'), cert.previewEligible);
+router.post('/:id/certificates/issue', protect, authorize.any('event:publish', 'event:edit_any'), cert.issue);
+router.get('/:id/certificates', protect, authorize.any('event:edit_own', 'event:edit_any', 'event:publish'), cert.listForEvent);
 
 module.exports = router;

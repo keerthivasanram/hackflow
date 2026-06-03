@@ -12,7 +12,7 @@ import {
   STEP_COMPONENTS, createInitialState, type BuilderState,
 } from '@/components/event-engine/steps';
 import { getConfigSteps, getEventType, EVENT_TYPES } from '@/lib/event-engine/registry';
-import { createHackathon } from '@/lib/services/hackathon.service';
+import { createHackathon, publishHackathon } from '@/lib/services/hackathon.service';
 import { toast } from '@/store/toastStore';
 import { usePermissions } from '@/hooks/usePermissions';
 import { cn } from '@/lib/utils';
@@ -148,6 +148,7 @@ export default function CreateEventPage() {
     setPublishing(true);
     try {
       const r = await persist();
+      await publishHackathon(r.id);
       toast.success('Event published', 'Participants can now register.');
       router.push(`/hackathon/${r.id}`);
     } catch {

@@ -9,7 +9,7 @@ import { ProjectReviewCard } from '@/components/judge/ProjectReviewCard';
 import { ScoringForm } from '@/components/judge/ScoringForm';
 import { FeedbackForm } from '@/components/judge/FeedbackForm';
 import { ScoringCriteria } from '@/components/judge/ScoringCriteria';
-import { ClipboardList } from 'lucide-react';
+import { ClipboardList, AlertTriangle, Lock } from 'lucide-react';
 import { getSubmissionForJudge, submitScore, updateScore, submitFeedback } from '@/lib/services/judge.service';
 import { toast } from '@/store/toastStore';
 import type { Submission, Score, Feedback } from '@/lib/types';
@@ -24,18 +24,25 @@ export default function JudgeReviewPage({ params }: Props) {
   const [myFeedback, setMyFeedback] = useState<Feedback | null>(null);
   const [loading, setLoading] = useState(true);
   const [editingScore, setEditingScore] = useState(false);
+  const [scoringOpen, setScoringOpen] = useState(true);
+  const [eventStatus, setEventStatus] = useState<string | undefined>();
+  const [ownOrgBias, setOwnOrgBias] = useState(false);
 
   useEffect(() => {
     async function load() {
       try {
         const data = await getSubmissionForJudge(submissionId);
-        const anyData = data as unknown as { submission?: Submission; score?: Score; feedback?: Feedback };
+        const anyData = data as unknown as {
+          submission?: Submission; score?: Score; feedback?: Feedback;
+          scoringOpen?: boolean; eventStatus?: string; ownOrgBias?: boolean;
+        };
         const sub = anyData.submission ?? (data as unknown as Submission);
         setSubmission(sub);
-        const score = anyData.score ?? null;
-        const fb = anyData.feedback ?? null;
-        setMyScore(score);
-        setMyFeedback(fb);
+        setMyScore(anyData.score ?? null);
+        setMyFeedback(anyData.feedback ?? null);
+        setScoringOpen(anyData.scoringOpen !== false);
+        setEventStatus(anyData.eventStatus);
+        setOwnOrgBias(!!anyData.ownOrgBias);
       } finally {
         setLoading(false);
       }
@@ -89,12 +96,37 @@ export default function JudgeReviewPage({ params }: Props) {
         breadcrumbs={[{ label: 'Judge Dashboard', href: '/judge' }, { label: 'Review' }]}
       />
 
+      {/* Lifecycle + bias banners */}
+      {(!scoringOpen || ownOrgBias) && (
+        <div className="mb-4 max-w-5xl space-y-2">
+          {!scoringOpen && (
+            <div className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-700 dark:text-amber-300">
+              <Lock className="size-4 mt-0.5 flex-shrink-0" />
+              <p>
+                <strong>Scoring is closed for this event</strong>
+                {eventStatus ? ` (status: ${eventStatus})` : ''}.
+                You can review the submission but cannot save scores or feedback.
+              </p>
+            </div>
+          )}
+          {ownOrgBias && (
+            <div className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-700 dark:text-amber-300">
+              <AlertTriangle className="size-4 mt-0.5 flex-shrink-0" />
+              <p>
+                <strong>Heads up:</strong> this team belongs to your organization.
+                Your score will be marked for review.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="grid gap-6 lg:grid-cols-3 max-w-5xl">
         {/* Left: project details + scoring */}
         <div className="lg:col-span-2 space-y-5">
           <ProjectReviewCard submission={submission} />
 
-          {showScoringForm ? (
+          {showScoringForm && scoringOpen ? (
             <ScoringForm
               existingScore={myScore}
               onSubmit={handleScoreSubmit}
@@ -103,12 +135,14 @@ export default function JudgeReviewPage({ params }: Props) {
             <div className="rounded-xl border border-border bg-card p-5">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-semibold text-foreground">Your Score</h3>
-                <button
-                  onClick={() => setEditingScore(true)}
-                  className="text-xs text-primary hover:underline"
-                >
-                  Edit Score
-                </button>
+                {scoringOpen && (
+                  <button
+                    onClick={() => setEditingScore(true)}
+                    className="text-xs text-primary hover:underline"
+                  >
+                    Edit Score
+                  </button>
+                )}
               </div>
               <div className="grid grid-cols-5 gap-2 mb-3">
                 {([

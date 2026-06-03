@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Circle, ClipboardList } from 'lucide-react';
+import { CheckCircle2, Circle, ClipboardList, Lock, AlertTriangle } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
 import { PageHeader } from '@/components/common/PageHeader';
 import { LoadingState } from '@/components/common/LoadingState';
@@ -10,10 +10,13 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { getAssignedProjects, getJudgeEvents } from '@/lib/services/judge.service';
 import type { JudgeProject, JudgeEvent } from '@/lib/services/judge.service';
 
+type ScoredFilter = 'ALL' | 'PENDING' | 'SCORED';
+
 export default function JudgeDashboardPage() {
   const [projects, setProjects] = useState<JudgeProject[]>([]);
   const [events, setEvents] = useState<JudgeEvent[]>([]);
   const [eventId, setEventId] = useState<string>('ALL');
+  const [scoredFilter, setScoredFilter] = useState<ScoredFilter>('ALL');
   const [loading, setLoading] = useState(true);
 
   // Load the list of events the judge can review (once).
@@ -41,6 +44,13 @@ export default function JudgeDashboardPage() {
 
   const scored = projects.filter((p) => p.isScored).length;
   const pending = projects.length - scored;
+  const visibleProjects = projects.filter((p) => {
+    if (scoredFilter === 'PENDING') return !p.isScored;
+    if (scoredFilter === 'SCORED') return p.isScored;
+    return true;
+  });
+  const selectedEvent = events.find((e) => e.id === eventId);
+  const scoringClosed = selectedEvent && selectedEvent.scoringOpen === false;
 
   return (
     <AppShell>
@@ -51,19 +61,45 @@ export default function JudgeDashboardPage() {
 
       {/* Event filter — review submissions per event */}
       {events.length > 0 && (
-        <div className="mb-5 flex items-center gap-2">
-          <label htmlFor="judge-event" className="text-xs font-medium text-muted-foreground">Event</label>
-          <select
-            id="judge-event"
-            value={eventId}
-            onChange={(e) => setEventId(e.target.value)}
-            className="rounded-lg border border-border bg-input px-3 py-1.5 text-sm text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-ring/20"
-          >
-            <option value="ALL">All events</option>
-            {events.map((ev) => (
-              <option key={ev.id} value={ev.id}>{ev.title}</option>
+        <div className="mb-5 flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2">
+            <label htmlFor="judge-event" className="text-xs font-medium text-muted-foreground">Event</label>
+            <select
+              id="judge-event"
+              value={eventId}
+              onChange={(e) => setEventId(e.target.value)}
+              className="rounded-lg border border-border bg-input px-3 py-1.5 text-sm text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-ring/20"
+            >
+              <option value="ALL">All events</option>
+              {events.map((ev) => (
+                <option key={ev.id} value={ev.id}>
+                  {ev.title}{ev.scoringOpen === false ? ' — closed' : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-1.5 rounded-lg border border-border bg-card p-1">
+            {(['ALL', 'PENDING', 'SCORED'] as const).map((f) => (
+              <button
+                key={f}
+                onClick={() => setScoredFilter(f)}
+                className={`rounded-md px-2.5 py-1 text-[11px] font-bold tracking-wider uppercase transition-colors ${
+                  scoredFilter === f
+                    ? 'bg-brand-soft text-primary'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {f.toLowerCase()}
+              </button>
             ))}
-          </select>
+          </div>
+
+          {scoringClosed && (
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[10px] font-bold tracking-wider uppercase text-amber-700 dark:text-amber-300">
+              <Lock className="size-3" /> Scoring closed — view only
+            </span>
+          )}
         </div>
       )}
 
@@ -98,7 +134,12 @@ export default function JudgeDashboardPage() {
             </span>
           </div>
           <div className="divide-y divide-border">
-            {projects.map((p) => (
+            {visibleProjects.length === 0 && (
+              <p className="px-5 py-8 text-center text-sm text-muted-foreground">
+                Nothing in this view. Try a different filter.
+              </p>
+            )}
+            {visibleProjects.map((p) => (
               <Link
                 key={p.submission.id}
                 href={`/judge/${p.submission.id}`}

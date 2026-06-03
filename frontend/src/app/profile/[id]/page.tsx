@@ -19,7 +19,7 @@ function LinkedinIcon(props: React.SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
-import { AppShell } from '@/components/layout/AppShell';
+import { BrowseShell } from '@/components/layout/BrowseShell';
 import { PageHeader } from '@/components/common/PageHeader';
 import { LoadingState } from '@/components/common/LoadingState';
 import { AvatarWithFallback } from '@/components/common/AvatarWithFallback';
@@ -48,7 +48,7 @@ export default function ProfilePage({ params }: Props) {
     load();
   }, [id]);
 
-  if (loading) return <AppShell><LoadingState variant="page" /></AppShell>;
+  if (loading) return <BrowseShell><LoadingState variant="page" /></BrowseShell>;
   if (!profile) return null;
 
   const isOwn = currentUser?.id === id;
@@ -60,7 +60,7 @@ export default function ProfilePage({ params }: Props) {
   ];
 
   return (
-    <AppShell>
+    <BrowseShell>
       <PageHeader
         title="Profile"
         breadcrumbs={[{ label: 'Profile' }]}
@@ -163,6 +163,6 @@ export default function ProfilePage({ params }: Props) {
           </p>
         </div>
       </div>
-    </AppShell>
+    </BrowseShell>
   );
 }
