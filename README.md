@@ -1,5 +1,7 @@
 # HackFlow
 
+**[Project report · HackFlow · Hackathon operations](PROJECT_REPORT.md)**
+
 HackFlow is a comprehensive hackathon management SaaS platform built with the modern web stack.
 
 ## Tech Stack
